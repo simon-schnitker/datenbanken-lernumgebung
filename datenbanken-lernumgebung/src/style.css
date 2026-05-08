@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+@theme base {
+  --color-primary: var(--color-teal-400);
+  --color-secondary: var(--color-green-500);
+  --color-background: var(--color-white);
+  --color-surface: var(--color-gray-100);
+  --color-text-main: var(--color-gray-950);
+  --color-text-muted: var(--color-gray-600);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text-main antialiased;
+  }
+}
+
+@layer components {
+  button {
+    @apply rounded-full px-6 py-2 font-medium cursor-pointer;
+    @apply bg-primary text-black;
+    @apply hover:bg-teal-300;
+    @apply active:bg-teal-500 active:scale-95 duration-150 ease-out;
+  }
+}
