@@ -1,4 +1,7 @@
-<script setup lang="ts"></script>
+<script setup>
+import SqlTextEditor from './components/SqlTextEditor.vue';
+
+</script>
 
 <template>
   <h1>You did it!</h1>
@@ -11,9 +14,7 @@
   <h1 class="text-3xl font-bold underline text-slate-100">
     Hello world!
   </h1>
-  <div class="flex items-center justify-center h-screen bg-gray-50">
-    <button class="btn-secondary">Test</button>
-  </div>
+  <SqlTextEditor />
 </template>
 
 <style scoped></style>
