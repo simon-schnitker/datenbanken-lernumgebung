@@ -8,6 +8,11 @@
         :tab-size="2"
         :extensions="extensions"
       />
+
+      <button 
+        @click="runQuery"
+        :disabled="isLoading"
+      >{{isLoading ? 'Abfrage wird ausgeführt...' : 'Abfrage ausführen'}}</button>
     </div>
 </template>
 
@@ -15,8 +20,7 @@
 import { Codemirror } from 'vue-codemirror';
 import { ref } from 'vue'
 import { PostgreSQL, sql } from '@codemirror/lang-sql';
-
-const currentQuery = ref("SELECT * FROM Nutzer;");
+import { supabaseClient } from '../lib/supabase';
 
 const shema = {
     Nutzer: ["id", "nutzername", "name", "passwort", "registriert_am", "bio", "ist_admin"],
@@ -32,6 +36,30 @@ const extensions = [
         schema: shema
     })
 ]
+
+const currentQuery = ref("SELECT * FROM Nutzer;");
+const queryResult = ref(null);
+const queryError = ref(null);
+const isLoading = ref(false);
+
+// Führt die SQL-Abfrage aus, indem ein RPC-Call an die Supabase-Funktion 'execute_sql' gesendet wird.
+const runQuery = async () => {
+    isLoading.value = true;
+    queryError.value = null;
+    queryResult.value = null;
+
+    try {
+        const {data, error} = await supabaseClient.rpc('execute_sql', {query_text: currentQuery.value});
+        queryResult.value = data;
+        console.log("Query Result:", data);
+        console.log("Schön formatiert:", JSON.stringify(data, null, 2));
+    } catch (error) {
+        queryError.value = error;
+    } finally {
+        isLoading.value = false;
+    }
+}
+
 </script>
 
 <style scoped>

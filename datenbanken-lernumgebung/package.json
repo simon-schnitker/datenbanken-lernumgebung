@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@codemirror/lang-sql": "^6.10.0",
+    "@supabase/supabase-js": "^2.105.4",
     "@tailwindcss/vite": "^4.2.4",
     "codemirror": "^6.0.2",
     "pinia": "^3.0.4",
