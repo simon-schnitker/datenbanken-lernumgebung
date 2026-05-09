@@ -1,65 +1,72 @@
 <template>
-    <div class="w-full mx-auto relative">
-        <codemirror
-        v-model="currentQuery"
-        placeholder="Schreibe deine SQL-Abfrage hier..."
-        :autofocus="true"
-        :indent-with-tab="true"
-        :tab-size="2"
-        :extensions="extensions"
-      />
+  <div class="w-full mx-auto relative">
+    <codemirror
+      v-model="currentQuery"
+      placeholder="Schreibe deine SQL-Abfrage hier..."
+      :autofocus="true"
+      :indent-with-tab="true"
+      :tab-size="2"
+      :extensions="extensions"
+    />
 
-      <button 
-        @click="runQuery"
-        :disabled="isLoading"
-      >{{isLoading ? 'Abfrage wird ausgeführt...' : 'Abfrage ausführen'}}</button>
-    </div>
+    <button @click="runQuery" :disabled="isLoading">
+      {{ isLoading ? 'Abfrage wird ausgeführt...' : 'Abfrage ausführen' }}
+    </button>
+
+    <!-- NEU: Das Bottom Sheet -->
+    <QueryResults :results="queryResult" />
+  </div>
 </template>
 
 <script setup>
-import { Codemirror } from 'vue-codemirror';
+import { Codemirror } from 'vue-codemirror'
 import { ref } from 'vue'
-import { PostgreSQL, sql } from '@codemirror/lang-sql';
-import { supabaseClient } from '../lib/supabase';
+import { PostgreSQL, sql } from '@codemirror/lang-sql'
+import { supabaseClient } from '../lib/supabase'
+import QueryResults from './QueryResults.vue'
 
 const shema = {
-    Nutzer: ["id", "nutzername", "name", "passwort", "registriert_am", "bio", "ist_admin"],
-    Beiträge: ["id", "nutzer_id", "inhtalt", "erstellt_am"],
-    Kommentare: ["id", "nutzer_id", "beitrag_id", "erstellt_am", "inhalt"],
-    Likes: ["id", "nutzer_id", "beitrag_id"],
-    Follower: ["id", "folger_id", "gefolgter_id"]
+  Nutzer: ['id', 'nutzername', 'name', 'passwort', 'registriert_am', 'bio', 'ist_admin'],
+  Beiträge: ['id', 'nutzer_id', 'inhtalt', 'erstellt_am'],
+  Kommentare: ['id', 'nutzer_id', 'beitrag_id', 'erstellt_am', 'inhalt'],
+  Likes: ['id', 'nutzer_id', 'beitrag_id'],
+  Follower: ['id', 'folger_id', 'gefolgter_id'],
 }
 
 const extensions = [
-    sql({
-        dialect: PostgreSQL,
-        schema: shema
-    })
+  sql({
+    dialect: PostgreSQL,
+    schema: shema,
+  }),
 ]
 
-const currentQuery = ref("SELECT * FROM Nutzer;");
-const queryResult = ref(null);
-const queryError = ref(null);
-const isLoading = ref(false);
+const currentQuery = ref('SELECT * FROM Nutzer;')
+const queryResult = ref(null)
+const queryError = ref(null)
+const isLoading = ref(false)
+const isSheetOpen = ref(false)
 
 // Führt die SQL-Abfrage aus, indem ein RPC-Call an die Supabase-Funktion 'execute_sql' gesendet wird.
 const runQuery = async () => {
-    isLoading.value = true;
-    queryError.value = null;
-    queryResult.value = null;
+  isLoading.value = true
+  queryError.value = null
+  queryResult.value = null
+  isSheetOpen.value = false
 
-    try {
-        const {data, error} = await supabaseClient.rpc('execute_sql', {query_text: currentQuery.value});
-        queryResult.value = data;
-        console.log("Query Result:", data);
-        console.log("Schön formatiert:", JSON.stringify(data, null, 2));
-    } catch (error) {
-        queryError.value = error;
-    } finally {
-        isLoading.value = false;
+  try {
+    const { data, error } = await supabaseClient.rpc('execute_sql', {
+      query_text: currentQuery.value,
+    })
+    queryResult.value = data
+    if (data && data.length > 0) {
+      isSheetOpen.value = true
     }
+  } catch (error) {
+    queryError.value = error
+  } finally {
+    isLoading.value = false
+  }
 }
-
 </script>
 
 <style scoped>
@@ -105,16 +112,16 @@ const runQuery = async () => {
 
 /* Aktive Zeile im Editor */
 :deep(.cm-activeLine) {
-    background-color: transparent;
+  background-color: transparent;
 }
 
 /* Aktive Zeile in der Zeilennummern-Spalte */
 :deep(.cm-activeLineGutter) {
-    background-color: transparent;
+  background-color: transparent;
 }
 
 /* Cursor */
 :deep(.cm-cursor) {
-    border-left: 2px solid black;
+  border-left: 2px solid black;
 }
 </style>

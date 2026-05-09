@@ -1,6 +1,5 @@
 <script setup>
-import SqlTextEditor from './components/SqlTextEditor.vue';
-
+import SqlTextEditor from './components/SqlTextEditor.vue'
 </script>
 
 <template>
@@ -11,9 +10,6 @@ import SqlTextEditor from './components/SqlTextEditor.vue';
   </p>
   <button class="btn">Klick mich!</button>
   <button class="btn btn-secondary">Klick mich!</button>
-  <h1 class="text-3xl font-bold underline text-slate-100">
-    Hello world!
-  </h1>
   <SqlTextEditor />
 </template>
 
