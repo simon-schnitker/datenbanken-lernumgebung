@@ -13,7 +13,6 @@
       {{ isLoading ? 'Abfrage wird ausgeführt...' : 'Abfrage ausführen' }}
     </button>
 
-    <!-- NEU: Das Bottom Sheet -->
     <QueryResults :results="queryResult" />
   </div>
 </template>

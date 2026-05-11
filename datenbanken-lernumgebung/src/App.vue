@@ -1,4 +1,5 @@
 <script setup>
+import SqlBlockEditor from './components/SqlBlockEditor.vue';
 import SqlTextEditor from './components/SqlTextEditor.vue'
 </script>
 
@@ -11,6 +12,7 @@ import SqlTextEditor from './components/SqlTextEditor.vue'
   <button class="btn">Klick mich!</button>
   <button class="btn btn-secondary">Klick mich!</button>
   <SqlTextEditor />
+  <SqlBlockEditor />
 </template>
 
 <style scoped></style>
