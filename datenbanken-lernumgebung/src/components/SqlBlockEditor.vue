@@ -78,6 +78,17 @@
                       </button>
                     </div>
                   </template>
+
+                  <template v-else-if="element.type === BlockType.LIMIT">
+                    <div class="flex items-center gap-2 ml-2">
+                      <input 
+                        type="number" 
+                        v-model="element.limitValue"
+                        min="1"
+                        class="w-20 px-2 py-1 rounded border border-slate-400 bg-white text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                      />
+                    </div>
+                  </template>
                   
                   <template v-else>
                     <span class="text-sm opacity-70 italic ml-2">
@@ -110,7 +121,7 @@
 import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
 import { schema } from '../lib/databaseSchema';
-import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, BlockType } from '../models/SqlBlocks';
+import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, BlockType } from '../models/SqlBlocks';
 const tableNames = Object.keys(schema);
 
 // Gibt jedem Block eine Farbe, je nach Typ.
@@ -124,6 +135,8 @@ const getColorClass = (type) => {
       return 'bg-yellow-100 border-yellow-300 text-yellow-800';
     case BlockType.ORDER_BY:
       return 'bg-orange-100 border-orange-300 text-orange-900';
+    case BlockType.LIMIT:
+      return 'bg-slate-200 border-slate-400 text-slate-800';
     default:
       return 'bg-gray-100 border-gray-300 text-gray-800';
   }
@@ -134,7 +147,8 @@ const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
   new WhereBlock(),
-  new OrderByBlock()
+  new OrderByBlock(),
+  new LimitBlock()
 ]);
 
 // Die echte Arbeitsfläche

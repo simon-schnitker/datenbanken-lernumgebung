@@ -3,8 +3,8 @@ export const BlockType = Object.freeze({
     SELECT: 'SELECT',
     FROM: 'FROM',
     WHERE: 'WHERE',
-    ORDER_BY: 'ORDER_BY'
-    // Später: AND, OR, LIMIT, etc.
+    ORDER_BY: 'ORDER_BY',
+    LIMIT: 'LIMIT'
 });
 
 // Die Basis-Klasse aller Blöcke.
@@ -73,6 +73,17 @@ export class OrderByBlock extends SqlBlock {
     }
 }
 
+export class LimitBlock extends SqlBlock {
+    constructor() {
+        super('LIMIT', BlockType.LIMIT);
+        this.limitValue = 10;
+    }
+
+    toString() {
+        return `LIMIT ${this.limitValue}`;
+    }
+}
+
 // Erstellt einen neuen Block des angegebenen Typs.
 // Wichtig für die Drag-and-Drop-Funktionalität, um Blöcke zu klonen.
 export function createBlock(type) {
@@ -81,6 +92,7 @@ export function createBlock(type) {
         case BlockType.FROM: return new FromBlock();
         case BlockType.WHERE: return new WhereBlock();
         case BlockType.ORDER_BY: return new OrderByBlock();
+        case BlockType.LIMIT: return new LimitBlock();
         default: return new SqlBlock('UNKNOWN', 'UNKNOWN');
     }
 }
