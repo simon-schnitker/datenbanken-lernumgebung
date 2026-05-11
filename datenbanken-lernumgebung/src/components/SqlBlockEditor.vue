@@ -52,6 +52,32 @@
                       </option>
                     </select>
                   </template>
+
+                  <template v-else-if="element.type === BlockType.ORDER_BY">
+                    <div class="flex items-center gap-2 ml-2">
+                      <select 
+                        v-model="element.selectedColumn" 
+                        class="px-2 py-1 rounded border border-orange-400 bg-white text-sm font-mono text-orange-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      >
+                        <option :value="null" disabled>-- Spalte wählen --</option>
+                        
+                        <option v-if="availableColumns.length === 0" disabled value="">
+                          (Zuerst Tabelle im FROM-Block wählen)
+                        </option>
+                        
+                        <option v-for="col in availableColumns" :key="col" :value="col">
+                          {{ col }}
+                        </option>
+                      </select>
+
+                      <button 
+                        @click="element.isAsc = !element.isAsc"
+                        class="bg-orange-200 border-orange-400 text-orange-800 hover:bg-orange-300 px-3 py-1 font-bold text-xs rounded border transition-colors focus:outline-none"
+                      >
+                        {{ element.isAsc ? 'ASC' : 'DESC' }}
+                      </button>
+                    </div>
+                  </template>
                   
                   <template v-else>
                     <span class="text-sm opacity-70 italic ml-2">
@@ -84,7 +110,7 @@
 import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
 import { schema } from '../lib/databaseSchema';
-import { createBlock, SelectBlock, FromBlock, WhereBlock, BlockType } from '../models/SqlBlocks';
+import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, BlockType } from '../models/SqlBlocks';
 const tableNames = Object.keys(schema);
 
 // Gibt jedem Block eine Farbe, je nach Typ.
@@ -96,6 +122,8 @@ const getColorClass = (type) => {
       return 'bg-green-100 border-green-300 text-green-800';
     case BlockType.WHERE:
       return 'bg-yellow-100 border-yellow-300 text-yellow-800';
+    case BlockType.ORDER_BY:
+      return 'bg-orange-100 border-orange-300 text-orange-900';
     default:
       return 'bg-gray-100 border-gray-300 text-gray-800';
   }
@@ -105,11 +133,28 @@ const getColorClass = (type) => {
 const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
-  new WhereBlock()
+  new WhereBlock(),
+  new OrderByBlock()
 ]);
 
 // Die echte Arbeitsfläche
 const canvasBlocks = ref([]);
+
+// Lauscht darauf, wenn sich die Gegenenheiten im Canvas ändern.
+// Sucht alle aktiven FROM-Blöcke und holt sich die passenden Spalten aus dem Schema
+const availableColumns = computed(() => {
+  let columns = [];
+  const fromBlocks = canvasBlocks.value.filter(block => block.type === BlockType.FROM);
+
+  fromBlocks.forEach(block => {
+    if (block.selectedTable && schema[block.selectedTable]) {
+      columns.push(...schema[block.selectedTable]); 
+    }
+  });
+  
+  // Duplikate entfernen (falls vorhanden durch doppelte From-Blöcke oder Joins)
+  return [...new Set(columns)];
+});
 
 // Wird aufgerufen, wenn ein Block von links nach rechts gezogen wird
 const cloneBlock = (blockTemplate) => {

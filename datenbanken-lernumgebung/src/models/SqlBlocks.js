@@ -3,6 +3,7 @@ export const BlockType = Object.freeze({
     SELECT: 'SELECT',
     FROM: 'FROM',
     WHERE: 'WHERE',
+    ORDER_BY: 'ORDER_BY'
     // Später: AND, OR, LIMIT, etc.
 });
 
@@ -59,6 +60,19 @@ export class WhereBlock extends SqlBlock {
     }
 }
 
+export class OrderByBlock extends SqlBlock {
+    constructor() {
+        super('ORDER BY', BlockType.ORDER_BY);
+        this.selectedColumn = null;
+        this.isAsc = true; // true = ASC, false = DESC
+    }
+
+    toString() {
+        if (!this.selectedColumn) return 'ORDER BY ...';
+        return `ORDER BY ${this.selectedColumn} ${this.isAsc ? 'ASC' : 'DESC'}`;
+    }
+}
+
 // Erstellt einen neuen Block des angegebenen Typs.
 // Wichtig für die Drag-and-Drop-Funktionalität, um Blöcke zu klonen.
 export function createBlock(type) {
@@ -66,6 +80,7 @@ export function createBlock(type) {
         case BlockType.SELECT: return new SelectBlock();
         case BlockType.FROM: return new FromBlock();
         case BlockType.WHERE: return new WhereBlock();
+        case BlockType.ORDER_BY: return new OrderByBlock();
         default: return new SqlBlock('UNKNOWN', 'UNKNOWN');
     }
 }
