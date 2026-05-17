@@ -32,6 +32,7 @@ export class SqlBlock {
 export class SelectBlock extends SqlBlock {
     constructor() {
         super('Select', BlockType.SELECT);
+        this.oldSelection = [];
         this.selectedColumns = [];
         this.color = "bg-indigo-100 border-indigo-200";
         this.icon = MousePointerClick;

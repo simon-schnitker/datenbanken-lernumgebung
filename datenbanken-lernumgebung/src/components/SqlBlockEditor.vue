@@ -50,7 +50,22 @@
               
               <div class="flex-none">
                 <template v-if="element.type === BlockType.SELECT">
-                  <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
+                  <Select 
+                  multiple v-model="element.selectedColumns"
+                  @update:model-value="handleSelectionChange(element, $event)">
+                    <SelectTrigger>
+                      <SelectValue placeholder="Spalte(n) wählen" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="*">*</SelectItem>
+                      <SelectGroup v-for="group in availableColumns" :key="group.table">
+                        <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                        <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
+                          {{ column }}
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </template>
                 <template v-else-if="element.type === BlockType.FROM">
                   <Select v-model="element.selectedTable">
@@ -174,7 +189,7 @@
         <Button variant="outline" title="Zu SQL wechseln">
           <code-xml></code-xml>
         </Button>
-        <Button>
+        <Button @click="runQuery">
           Abfrage ausführen
         </Button>
       </footer>
@@ -194,6 +209,23 @@ import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncre
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const tableNames = Object.keys(schema);
+
+// Wird aufgerufen, wenn sich die Selektion im Select-Element ändert.
+const handleSelectionChange = (element, newSelection) => { 
+  const oldSelection = element.oldSelection;
+  
+  // Wenn vorher nur * selektiert war und nun eine "normale" Spalte selektiert wurde, * entfernen
+  if (oldSelection.includes('*') && oldSelection.length == 1 && newSelection.includes('*') && newSelection.length > 1) {
+    newSelection = newSelection.filter(column => column !== '*');
+  }
+  // Wenn vorher "normale" Spalten selektiert waren und nun * selektiert wird, alle Spalten außer * entfernen
+  else if (!oldSelection.includes('*') && newSelection.includes('*')) {
+    newSelection = ['*'];
+  }
+
+  element.oldSelection = newSelection;
+  element.selectedColumns = newSelection;
+};
 
 const paletteBlocks = ref([
   new SelectBlock(),
@@ -219,8 +251,8 @@ const allColumnGroups = computed(() => {
 
 const availableColumns = computed(() => {
   const groups = [];
-  const fromBlocks = canvasBlocks.value.filter(block => block.type === BlockType.FROM);
-  fromBlocks.forEach(block => {
+  const fromAndJoinBlocks = canvasBlocks.value.filter(block => block.type === BlockType.FROM || block.type === BlockType.JOIN);
+  fromAndJoinBlocks.forEach(block => {
     const tableName = block.selectedTable;
     if (tableName && schema[tableName] && !groups.some(g => g.table === tableName)) {
       groups.push({
@@ -245,6 +277,10 @@ const generatedSql = computed(() => {
   const sqlString = canvasBlocks.value.map(block => block.toString()).join('\n');
   return sqlString + ';';
 });
+
+const runQuery = () => {
+  console.log(generatedSql.value);
+}
 </script>
 
 <style scoped>
