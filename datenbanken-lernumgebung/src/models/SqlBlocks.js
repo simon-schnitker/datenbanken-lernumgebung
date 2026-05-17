@@ -1,4 +1,4 @@
-import { MousePointerClick, Database, Filter, ArrowDownUp, Hash } from 'lucide-vue-next';
+import { MousePointerClick, Database, Filter, ArrowDownUp, Hash, Merge } from 'lucide-vue-next';
 
 // Definiert eine Auflistung von SQL-Block-Typen.
 export const BlockType = Object.freeze({
@@ -6,7 +6,8 @@ export const BlockType = Object.freeze({
     FROM: 'FROM',
     WHERE: 'WHERE',
     ORDER_BY: 'ORDER_BY',
-    LIMIT: 'LIMIT'
+    LIMIT: 'LIMIT',
+    JOIN: 'JOIN'
 });
 
 // Die Basis-Klasse aller Blöcke.
@@ -98,6 +99,22 @@ export class LimitBlock extends SqlBlock {
     }
 }
 
+export class JoinBlock extends SqlBlock {
+    constructor() {
+        super('Join', BlockType.JOIN);
+        this.selectedTable = null;
+        this.columnTable1 = null;
+        this.columnTable2 = null;
+        this.color = 'bg-rose-100 border-rose-200';
+        this.icon = Merge;
+    }
+
+    toString() {
+        if (!this.selectedTable) return 'JOIN';
+        return `JOIN ${this.selectedTable} ON ${this.columnTable1} = ${this.columnTable2}`;
+    }
+}
+
 // Erstellt einen neuen Block des angegebenen Typs.
 // Wichtig für die Drag-and-Drop-Funktionalität, um Blöcke zu klonen.
 export function createBlock(type) {
@@ -107,6 +124,7 @@ export function createBlock(type) {
         case BlockType.WHERE: return new WhereBlock();
         case BlockType.ORDER_BY: return new OrderByBlock();
         case BlockType.LIMIT: return new LimitBlock();
+        case BlockType.JOIN: return new JoinBlock();
         default: return new SqlBlock('UNKNOWN', 'UNKNOWN');
     }
 }

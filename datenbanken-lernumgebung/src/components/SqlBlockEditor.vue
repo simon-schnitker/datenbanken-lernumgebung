@@ -43,9 +43,9 @@
               class="py-3 px-3 rounded-md border border-l-4 relative flex items-center group cursor-move"
               :class="element.color"
             >
-              <div class="w-28 flex items-center gap-2">
-                <component :is="element.icon" class="w-4 h-4" />
-                <span class="font-semibold text-[15px] uppercase">{{ element.text }}</span>
+              <div class="w-28 flex items-center gap-3.5">
+                <component :is="element.icon" class="w-4.5 h-4.5" />
+                <span class="font-semibold uppercase">{{ element.text }}</span>
               </div>
               
               <div class="flex-none">
@@ -76,7 +76,7 @@
                         <SelectValue placeholder="Spalte wählen" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu</SelectItem>
+                        <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.</SelectItem>
                         <SelectGroup v-for="group in availableColumns" :key="group.table">
                           <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
                           <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
@@ -102,6 +102,54 @@
                       <NumberFieldIncrement />
                     </NumberFieldContent>
                   </NumberField>
+                </template>
+                <template v-else-if="element.type === BlockType.JOIN">
+                  <div class="flex flex-row gap-2">
+                    <Select v-model="element.selectedTable">
+                      <SelectTrigger>
+                        <SelectValue placeholder="Tabelle wählen" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem v-for="table in tableNames" :key="table" :value="table">
+                            {{ table }}
+                          </SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    <div class="flex flex-row gap-2 items-center">
+                      <span class="font-semibold text-[15px]">ON</span>
+                      <Select v-model="element.columnTable1">
+                        <SelectTrigger>
+                          <SelectValue placeholder="Spalte wählen" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.</SelectItem>
+                          <SelectGroup v-for="group in availableColumns" :key="group.table">
+                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                            <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
+                              {{ column }}
+                            </SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <span class="font-semibold">=</span>
+                      <!-- Nur die Spalten der selektierten Tabelle aus dem Join block anzeigen -->
+                      <Select v-model="element.columnTable2">
+                        <SelectTrigger>
+                          <SelectValue placeholder="Spalte wählen" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup v-for="group in allColumnGroups" :key="group.table">
+                            <SelectLabel v-if="group.table === element.selectedTable" class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                            <SelectItem v-if="group.table === element.selectedTable" v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
+                              {{ column }}
+                            </SelectItem>
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </template>
                 <template v-else>
                   <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
@@ -140,7 +188,7 @@ import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
 import { Button } from './ui/button';
 import { schema } from '../lib/databaseSchema';
-import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, BlockType } from '../models/SqlBlocks';
+import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, JoinBlock, BlockType } from '../models/SqlBlocks';
 import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -151,11 +199,23 @@ const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
   new WhereBlock(),
+  new JoinBlock(),
   new OrderByBlock(),
   new LimitBlock(),
 ]);
 
 const canvasBlocks = ref([]);
+
+class GroupedColumn {
+  constructor(table) {
+    this.table = table;
+    this.columns = schema[table];
+  }
+}
+
+const allColumnGroups = computed(() => {
+  return Object.keys(schema).map(tableName => new GroupedColumn(tableName));
+});
 
 const availableColumns = computed(() => {
   const groups = [];
