@@ -7,6 +7,7 @@ import DatabaseModel from './components/DatabaseModel.vue';
 import SqlBlockEditor from './components/SqlBlockEditor.vue';
 import SqlTextEditor from './components/SqlTextEditor.vue';
 import SegmentedControl from './components/SegmentedControl.vue';
+import { Button } from './components/ui/button';
 
 const editorMode = ref('blocks'); // 'blocks' oder 'text'
 
@@ -21,9 +22,11 @@ const editorToggleOptions = [
   <div class="learning-screen">
     
     <!-- Titelleiste -->
-    <header class="card p-4 mb-2">
-      <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
-      <p class="text-sm text-slate-500 font-medium mt-1">von [Autor]</p>
+    <header class="card p-4 mb-2 flex justify-between items-center">
+      <div>
+        <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
+        <p class="text-sm text-slate-500 font-medium mt-1">von [Autor]</p>
+      </div>
     </header>
 
     <!-- Dashboard -->
@@ -52,9 +55,9 @@ const editorToggleOptions = [
             </div>
 
             <!-- Abfrage ausführen Button -->
-            <button class="absolute bottom-4 right-4 z-20">
-              Abfrage ausführen
-            </button>
+            <div class="absolute bottom-4 right-4 z-20 flex gap-2">
+              <Button>Abfrage ausführen</Button>
+            </div>
             </div>
           </pane>
 

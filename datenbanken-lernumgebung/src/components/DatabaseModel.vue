@@ -3,11 +3,7 @@
 
     <!-- Button, um die Ansicht auf die Tabellen zu zentrieren -->
     <div class="absolute top-4 right-4 z-10">
-        <button 
-        @click="resetView"
-        class="bg-white backdrop-blur hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-md border shadow-sm text-sm font-medium transition-colors flex items-center gap-2">
-        Zentrieren
-        </button>
+        <Button variant="outline" @click="resetView">Zentrieren</Button>
     </div>
 
     <!-- Canvas, um das EER-Modell darzustellen, Scrollen zum Zoomen, Ziehen zum Verschieben -->
@@ -38,6 +34,7 @@ import TableNode from './TableNode.vue';
 
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
+import Button from './ui/button/Button.vue';
 
 const { fitView } = useVueFlow();
 
