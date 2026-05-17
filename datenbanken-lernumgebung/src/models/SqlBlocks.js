@@ -1,3 +1,5 @@
+import { MousePointerClick, Database, Filter, ArrowDownUp, Hash } from 'lucide-vue-next';
+
 // Definiert eine Auflistung von SQL-Block-Typen.
 export const BlockType = Object.freeze({
     SELECT: 'SELECT',
@@ -17,6 +19,8 @@ export class SqlBlock {
         this.text = text;
         this.type = type;
         this.children = [];
+        this.color = "";
+        this.icon = null;
     }
 
     toString() {
@@ -26,8 +30,10 @@ export class SqlBlock {
 
 export class SelectBlock extends SqlBlock {
     constructor() {
-        super('SELECT', BlockType.SELECT);
+        super('Select', BlockType.SELECT);
         this.selectedColumns = [];
+        this.color = "bg-indigo-100 border-indigo-200";
+        this.icon = MousePointerClick;
     }
 
     toString() {
@@ -38,8 +44,10 @@ export class SelectBlock extends SqlBlock {
 
 export class FromBlock extends SqlBlock {
     constructor() {
-        super('FROM', BlockType.FROM);
+        super('From', BlockType.FROM);
         this.selectedTable = null;
+        this.color = 'bg-emerald-100 border-emerald-200';
+        this.icon = Database;
     }
 
     toString() {
@@ -50,8 +58,10 @@ export class FromBlock extends SqlBlock {
 
 export class WhereBlock extends SqlBlock {
     constructor() {
-        super('WHERE', BlockType.WHERE);
+        super('Where', BlockType.WHERE);
         this.selectedCondition = null;
+        this.color = 'bg-amber-100 border-amber-200';
+        this.icon = Filter;
     }
 
     toString() {
@@ -62,9 +72,11 @@ export class WhereBlock extends SqlBlock {
 
 export class OrderByBlock extends SqlBlock {
     constructor() {
-        super('ORDER BY', BlockType.ORDER_BY);
+        super('Order By', BlockType.ORDER_BY);
         this.selectedColumn = null;
         this.isAsc = true; // true = ASC, false = DESC
+        this.color = 'bg-orange-100 border-orange-200';
+        this.icon = ArrowDownUp;
     }
 
     toString() {
@@ -75,8 +87,10 @@ export class OrderByBlock extends SqlBlock {
 
 export class LimitBlock extends SqlBlock {
     constructor() {
-        super('LIMIT', BlockType.LIMIT);
+        super('Limit', BlockType.LIMIT);
         this.limitValue = 10;
+        this.color = 'bg-slate-100 border-slate-200';
+        this.icon = Hash;
     }
 
     toString() {

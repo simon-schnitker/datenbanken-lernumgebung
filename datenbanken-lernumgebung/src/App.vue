@@ -53,11 +53,6 @@ const editorToggleOptions = [
               <SqlBlockEditor v-if="editorMode === 'blocks'" />
               <SqlTextEditor v-else />
             </div>
-
-            <!-- Abfrage ausführen Button -->
-            <div class="absolute bottom-4 right-4 z-20 flex gap-2">
-              <Button>Abfrage ausführen</Button>
-            </div>
             </div>
           </pane>
 

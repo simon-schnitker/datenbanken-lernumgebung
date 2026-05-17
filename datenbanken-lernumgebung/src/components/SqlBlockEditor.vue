@@ -1,117 +1,135 @@
 <template>
-  <div class="flex h-[600px] border rounded-xl overflow-hidden bg-white">
-    
-    <div class="w-1/4 bg-gray-50 border-r p-4 flex flex-col gap-3">
-      <h3 class="font-bold text-gray-700 mb-2">Blöcke</h3>
-      
+  <div class="flex h-full overflow-hidden bg-slate-50">
+    <div class="w-1/4 bg-slate-50 flex flex-col h-full">      
       <draggable 
         v-model="paletteBlocks" 
         :group="{ name: 'sql-blocks', pull: 'clone', put: false }"
         :clone="cloneBlock"
         :sort="false" 
         item-key="id"
+        class="flex-1 overflow-y-scroll p-4 flex flex-col gap-1.5"
       >
         <template #item="{ element }">
           <div 
-            class="p-3 border rounded cursor-grab shadow-sm font-mono font-bold mb-2 transition-transform hover:scale-105"
-            :class="getColorClass(element.type)"
+            class="py-2 px-3 rounded-md cursor-grab font-medium border border-l-4 transition-transform hover:translate-x-2 duration-250 ease-in-out flex items-center gap-2.5 text-sm"
+            :class="element.color"
           >
-            {{ element.text }}
+            <component :is="element.icon" class="w-4 h-4" />
+            <span class="uppercase">{{ element.text }}</span>
           </div>
         </template>
       </draggable>
     </div>
 
-    <div class="w-3/4 bg-gray-100 p-6 flex flex-col relative">
-      <h3 class="font-bold text-gray-700 mb-4">Deine Abfrage</h3>
-
-      <draggable 
-        v-model="canvasBlocks" 
-        :group="{ name: 'sql-blocks' }"
-        item-key="id"
-        class="flex-1 pb-32 flex flex-col gap-2 overflow-y-auto"
-        ghost-class="opacity-50"
-      >
-        <template #item="{ element, index }">
-          <div 
-            class="p-4 border rounded shadow-sm relative flex items-center gap-4 group"
-            :class="getColorClass(element.type)"
-          >
-            <span class="font-mono font-bold text-lg">{{ element.text }}</span>
-            
-            <div class="flex-1">
-                  <template v-if="element.type === BlockType.FROM">
-                    <select 
-                      v-model="element.selectedTable" 
-                      class="px-2 py-1 ml-2 rounded border border-green-400 bg-white text-sm font-mono text-green-900 focus:outline-none focus:ring-2 focus:ring-green-500"
-                    >
-                      <option :value="null" disabled>-- Tabelle wählen --</option>
-                      
-                      <option v-for="table in tableNames" :key="table" :value="table">
-                        {{ table }}
-                      </option>
-                    </select>
-                  </template>
-
-                  <template v-else-if="element.type === BlockType.ORDER_BY">
-                    <div class="flex items-center gap-2 ml-2">
-                      <select 
-                        v-model="element.selectedColumn" 
-                        class="px-2 py-1 rounded border border-orange-400 bg-white text-sm font-mono text-orange-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      >
-                        <option :value="null" disabled>-- Spalte wählen --</option>
-                        
-                        <option v-if="availableColumns.length === 0" disabled value="">
-                          (Zuerst Tabelle im FROM-Block wählen)
-                        </option>
-                        
-                        <option v-for="col in availableColumns" :key="col" :value="col">
-                          {{ col }}
-                        </option>
-                      </select>
-
-                      <button 
-                        @click="element.isAsc = !element.isAsc"
-                        class="bg-orange-200 border-orange-400 text-orange-800 hover:bg-orange-300 px-3 py-1 font-bold text-xs rounded border transition-colors focus:outline-none"
-                      >
-                        {{ element.isAsc ? 'ASC' : 'DESC' }}
-                      </button>
-                    </div>
-                  </template>
-
-                  <template v-else-if="element.type === BlockType.LIMIT">
-                    <div class="flex items-center gap-2 ml-2">
-                      <input 
-                        type="number" 
-                        v-model="element.limitValue"
-                        min="1"
-                        class="w-20 px-2 py-1 rounded border border-slate-400 bg-white text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500"
-                      />
-                    </div>
-                  </template>
-                  
-                  <template v-else>
-                    <span class="text-sm opacity-70 italic ml-2">
-                      (Einstellungen für {{ element.text }})
-                    </span>
-                  </template>
-                </div>
-            
-            <button 
-              @click="removeBlock(index)"
-              class="absolute top-2 right-2 bg-white opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-opacity p-1"
-              title="Block löschen"
-            >
-              ✖
-            </button>
+    <div class="w-3/4  flex flex-col h-full overflow-hidden">
+      <div class="flex-1 overflow-y-auto relative bg-white rounded-bl-2xl">
+        <div v-if="canvasBlocks.length === 0" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
+          <div class="bg-slate-100 p-4 rounded-full mb-3">
+            <SquareDashedMousePointer class="w-8 h-8 text-slate-400" />
           </div>
-        </template>
-      </draggable>
+          <h3 class="font-bold text-xl text-slate-400">Blöcke hierher ziehen</h3>
+          <p class="text-slate-400 text-sm">Baue deine Abfrage per Drag & Drop</p>
+        </div>
 
-      <div class="absolute bottom-6 left-6 right-6 p-4 bg-gray-800 text-green-400 font-mono text-sm rounded border border-gray-700">
-        <div class="text-gray-400 text-xs mb-2 uppercase tracking-wider">Generierter SQL-Code:</div>
-        <div class="whitespace-pre-wrap">{{ generatedSql }}</div>
+        <draggable 
+          v-model="canvasBlocks" 
+          :group="{ name: 'sql-blocks' }"
+          item-key="id"
+          class="min-h-full p-6 flex flex-col gap-1.5 z-10"
+          ghost-class="ghost-block"
+        >
+          <template #item="{ element, index }">
+            <div 
+              class="py-3 px-3 rounded-md border border-l-4 relative flex items-center group cursor-move"
+              :class="element.color"
+            >
+              <div class="w-28 flex items-center gap-2">
+                <component :is="element.icon" class="w-4 h-4" />
+                <span class="font-semibold text-[15px] uppercase">{{ element.text }}</span>
+              </div>
+              
+              <div class="flex-none">
+                <template v-if="element.type === BlockType.SELECT">
+                  <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
+                </template>
+                <template v-else-if="element.type === BlockType.FROM">
+                  <Select v-model="element.selectedTable">
+                    <SelectTrigger>
+                      <SelectValue placeholder="Tabelle wählen" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem v-for="table in tableNames" :key="table" :value="table">
+                          {{ table }}
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </template>
+                <template v-else-if="element.type === BlockType.WHERE">
+                  <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
+                </template>
+                <template v-else-if="element.type === BlockType.ORDER_BY">
+                  <div class="flex items-center gap-2">
+                    <Select v-model="element.selectedColumn">
+                      <SelectTrigger>
+                        <SelectValue placeholder="Spalte wählen" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu</SelectItem>
+                        <SelectGroup v-for="group in availableColumns" :key="group.table">
+                          <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                          <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
+                            {{ column }}
+                          </SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      @click="element.isAsc = !element.isAsc"
+                      variant="outline"
+                      title="Sortierreihenfolge ändern">
+                      <ArrowDownAZ v-if="element.isAsc"></ArrowDownAZ>
+                      <ArrowDownZA v-if="!element.isAsc"></ArrowDownZA>
+                    </Button>
+                  </div>
+                </template>
+                <template v-else-if="element.type === BlockType.LIMIT">
+                  <NumberField id="age" v-model="element.limitValue" :min="1" :max="100" class="w-28">
+                    <NumberFieldContent >
+                      <NumberFieldDecrement />
+                      <NumberFieldInput />
+                      <NumberFieldIncrement />
+                    </NumberFieldContent>
+                  </NumberField>
+                </template>
+                <template v-else>
+                  <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
+                </template>
+              </div>
+              
+              <Button 
+                @click="removeBlock(index)"
+                variant="outline"
+                size="sm"
+                class="rounded-full shadow-none absolute top-1/2 -translate-y-1/2 right-3 opacity-0 group-hover:opacity-100 transition-all"
+                title="Block löschen"
+              >
+                <X></X>
+              </Button>
+            </div>
+          </template>
+        </draggable>
       </div>
+
+      <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0">
+        <Button variant="outline" title="Zu SQL wechseln">
+          <code-xml></code-xml>
+        </Button>
+        <Button>
+          Abfrage ausführen
+        </Button>
+      </footer>
     </div>
 
   </div>
@@ -120,84 +138,58 @@
 <script setup>
 import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
+import { Button } from './ui/button';
 import { schema } from '../lib/databaseSchema';
 import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, BlockType } from '../models/SqlBlocks';
+import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
+import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+
 const tableNames = Object.keys(schema);
 
-// Gibt jedem Block eine Farbe, je nach Typ.
-const getColorClass = (type) => {
-  switch (type) {
-    case BlockType.SELECT:
-      return 'bg-blue-100 border-blue-300 text-blue-800';
-    case BlockType.FROM:
-      return 'bg-green-100 border-green-300 text-green-800';
-    case BlockType.WHERE:
-      return 'bg-yellow-100 border-yellow-300 text-yellow-800';
-    case BlockType.ORDER_BY:
-      return 'bg-orange-100 border-orange-300 text-orange-900';
-    case BlockType.LIMIT:
-      return 'bg-slate-200 border-slate-400 text-slate-800';
-    default:
-      return 'bg-gray-100 border-gray-300 text-gray-800';
-  }
-};
-
-// Die Palette enthält Dummy-Instanzen, damit die Vorlagen ihren Text und Typ kennen
 const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
   new WhereBlock(),
   new OrderByBlock(),
-  new LimitBlock()
+  new LimitBlock(),
 ]);
 
-// Die echte Arbeitsfläche
 const canvasBlocks = ref([]);
 
-// Lauscht darauf, wenn sich die Gegenenheiten im Canvas ändern.
-// Sucht alle aktiven FROM-Blöcke und holt sich die passenden Spalten aus dem Schema
 const availableColumns = computed(() => {
-  let columns = [];
+  const groups = [];
   const fromBlocks = canvasBlocks.value.filter(block => block.type === BlockType.FROM);
-
   fromBlocks.forEach(block => {
-    if (block.selectedTable && schema[block.selectedTable]) {
-      columns.push(...schema[block.selectedTable]); 
+    const tableName = block.selectedTable;
+    if (tableName && schema[tableName] && !groups.some(g => g.table === tableName)) {
+      groups.push({
+        table: tableName,
+        columns: schema[tableName]
+      });
     }
   });
-  
-  // Duplikate entfernen (falls vorhanden durch doppelte From-Blöcke oder Joins)
-  return [...new Set(columns)];
+  return groups;
 });
 
-// Wird aufgerufen, wenn ein Block von links nach rechts gezogen wird
 const cloneBlock = (blockTemplate) => {
   return createBlock(blockTemplate.type);
 };
 
-// Löscht einen Block aus der Arbeitsfläche
 const removeBlock = (index) => {
   canvasBlocks.value.splice(index, 1);
 };
 
-// Geht durch alle Blöcke auf der Fläche und ruft deren toString() Methode auf,
-// um den SQL-Code zu generieren.
 const generatedSql = computed(() => {
   if (canvasBlocks.value.length === 0) return '-- Ziehe Blöcke auf die Fläche --';
-  
-  const sqlString = canvasBlocks.value
-    .map(block => block.toString())
-    .join('\n');
-    
+  const sqlString = canvasBlocks.value.map(block => block.toString()).join('\n');
   return sqlString + ';';
 });
 </script>
 
 <style scoped>
-/* Das Aussehen des Blocks, während man ihn gerade zieht */
-.opacity-50 {
-  opacity: 0.5;
-  background-color: #f8fafc;
-  border: 2px dashed #cbd5e1;
+.ghost-block {
+  background-color: #f8fafc !important;
+  border: 2px dashed #cbd5e1 !important;
 }
 </style>
