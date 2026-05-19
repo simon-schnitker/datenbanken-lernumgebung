@@ -1,66 +1,104 @@
 <template>
-  <!-- Bottom Sheet aus dem Package: Vue Spring Bottom Sheet -->
-  <BottomSheet
-    ref="bottomSheet"
-    class="my-custom-sheet"
-    :blocking="false"
-    :expand-on-content-drag="false"
-    :can-backdrop-close="true"
-    :can-swipe-close="false"
-    :initial-snap-point="1"
-    :snap-points="['10vh', '70vh', '95vh']"
-  >
-    <!-- Header -->
-    <template #header>
-      <div class="header-content">
-        <span class="font-bold text-gray-800">Ergebnisse</span>
-        <span class="text-xs text-gray-500">{{ results.length }} Zeilen</span>
-      </div>
-    </template>
+  <Drawer v-model:open="isOpen">
+    <DrawerContent class="bg-white">
+      <div class="mx-auto w-full max-w-6xl flex flex-col h-full min-h-0">
+        <!-- Header -->
+        <DrawerHeader class="border-b border-slate-100 pb-4 px-6 flex-shrink-0">
+          <div class="flex items-center justify-between">
+            <div>
+              <DrawerTitle class="text-xl font-bold">Ergebnisse</DrawerTitle>
+              <DrawerDescription class="text-sm text-slate-500 mt-1">
+                <span v-if="results && results.length === 1">1 Zeile abgerufen</span>
+                <span v-else>{{ results ? results.length : 0 }} Zeilen abgerufen</span>
+              </DrawerDescription>
+            </div>
+            <!-- Close Button -->
+            <DrawerClose as-child>
+              <Button variant="outline" size="icon-sm" title="Schließen">
+                <X />
+              </Button>
+            </DrawerClose>
+          </div>
+        </DrawerHeader>
 
-    <!-- Tabelle -->
-    <div class="table-wrapper">
-      <table class="results-table">
-        <thead>
-          <tr>
-            <th v-for="col in columns" :key="col">{{ col }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, rowIndex) in results" :key="rowIndex">
-            <td v-for="col in columns" :key="col + rowIndex">
-              {{ row[col] }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </BottomSheet>
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto p-6 min-h-0 bg-white">
+          <div v-if="results && results.length > 0" class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <div class="overflow-x-auto w-full">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th
+                      v-for="col in columns"
+                      :key="col"
+                      class="px-4 py-3 font-semibold bg-slate-100 border-b border-slate-200 sticky top-0"
+                    >
+                      {{ col }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr
+                    v-for="(row, rowIndex) in results"
+                    :key="rowIndex"
+                    class="hover:bg-slate-50 transition-colors"
+                  >
+                    <td
+                      v-for="col in columns"
+                      :key="col + rowIndex"
+                      class="px-4 py-3 align-middle font-mono text-xs text-slate-900"
+                    >
+                      {{ row[col] !== null && row[col] !== undefined ? row[col] : 'NULL' }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div v-else class="flex flex-col items-center justify-center h-full text-slate-500 py-12">
+            <div class="bg-slate-100 p-4 rounded-full mb-3 flex items-center justify-center">
+              <PackageOpen class="w-8 h-8 text-slate-500" />
+            </div>
+            <p class="text-base font-medium">Keine Ergebnisse vorhanden</p>
+            <p class="text-sm text-slate-400">Deine Abfrage wurde korrekt ausgeführt, erhält jedoch keine Ergebnisse.</p>
+          </div>
+        </div>
+      </div>
+    </DrawerContent>
+  </Drawer>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import BottomSheet from '@douxcode/vue-spring-bottom-sheet'
-import '@douxcode/vue-spring-bottom-sheet/dist/style.css'
+import { Button } from './ui/button'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerClose,
+} from './ui/drawer'
+import { X, PackageOpen } from 'lucide-vue-next'
 
 // Empfangen der Daten vom Editor (Eltern-Element)
 const props = defineProps({
   results: {
     type: Array,
-    default: () => [],
+    default: () => null,
   },
 })
 
-const bottomSheet = ref(null)
+const isOpen = ref(false)
 
-// Lauschen: Sobald neue Ergebnisse da sind, wird das Bottom Sheet geöffnet.
+// Lauschen: Sobald neue Ergebnisse da sind, wird der Drawer geöffnet.
 watch(
   () => props.results,
   (newData) => {
-    if (newData && newData.length > 0) {
-      bottomSheet.value?.open()
+    if (newData) {
+      isOpen.value = true
     } else {
-      bottomSheet.value?.close()
+      isOpen.value = false
     }
   },
   { deep: true },
@@ -74,55 +112,3 @@ const columns = computed(() => {
   return []
 })
 </script>
-
-<style scoped>
-/* Bottom Sheet Header */
-.header-content {
-  display: flex;
-  flex-direction: column;
-  align-items: left;
-  height: 50px;
-  cursor: pointer;
-}
-
-/* Tabellen-Container */
-.table-wrapper {
-  overflow-y: auto;
-  border-radius: 12px;
-}
-
-/* Tabelle */
-.results-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  text-align: left;
-}
-
-.results-table th {
-  background-color: #f1f5f9;
-  color: #334155;
-  font-weight: 600;
-  padding: 12px 16px;
-  position: sticky; /* Hält die Überschriften beim Scrollen oben */
-  top: 0;
-  border-bottom: 2px solid #cbd5e1;
-}
-
-.results-table td {
-  padding: 12px 16px;
-  color: #475569;
-}
-
-.results-table tbody tr:hover {
-  background-color: #f8fafc;
-}
-</style>
-
-<!-- Globales Style für das Bottom Sheet, um bestimmte Werte zu überschreiben (siehe Doku von Vue Spring Bottom Sheet) -->
-<style>
-:root {
-  --vsbs-max-width: calc(100vw - 10vw);
-  --vsbs-border-radius: 20px;
-}
-</style>

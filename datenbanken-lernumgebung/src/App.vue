@@ -50,8 +50,8 @@ const editorToggleOptions = [
 
             <!-- Editor Bereich -->
             <div class="flex-1 overflow-auto">
-              <SqlBlockEditor v-if="editorMode === 'blocks'" />
-              <SqlTextEditor v-else />
+              <SqlBlockEditor v-if="editorMode === 'blocks'" @switch-mode="editorMode = 'text'" />
+              <SqlTextEditor v-else @switch-mode="editorMode = 'blocks'" />
             </div>
             </div>
           </pane>

@@ -1,18 +1,30 @@
 <template>
-  <div class="w-full mx-auto relative">
-    <codemirror
-      v-model="currentQuery"
-      placeholder="Schreibe deine SQL-Abfrage hier..."
-      :autofocus="true"
-      :indent-with-tab="true"
-      :tab-size="2"
-      :extensions="extensions"
-    />
+  <div class="flex flex-col h-full overflow-hidden bg-white">
+    <!-- Editor-Bereich -->
+    <div class="flex-1 min-h-0 overflow-y-auto">
+      <codemirror
+        v-model="currentQuery"
+        placeholder="Schreibe deine SQL-Abfrage hier..."
+        :autofocus="true"
+        :indent-with-tab="true"
+        :tab-size="2"
+        :extensions="extensions"
+        class="h-full"
+      />
+    </div>
 
-    <button @click="runQuery" :disabled="isLoading">
-      {{ isLoading ? 'Abfrage wird ausgeführt...' : 'Abfrage ausführen' }}
-    </button>
+    <!-- Footer -->
+    <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0 border-t border-slate-100">
+      <Button @click="emit('switch-mode')" variant="outline" title="Zu Blöcken wechseln">
+        <Blocks class="w-4 h-4"></Blocks>
+      </Button>
+      <Button @click="runQuery" :disabled="isLoading">
+        <Spinner v-if="isLoading" />
+        <template v-else>Abfrage ausführen</template>
+      </Button>
+    </footer>
 
+    <!-- Abfrageergebnisse Drawer -->
     <QueryResults :results="queryResult" />
   </div>
 </template>
@@ -23,6 +35,11 @@ import { ref } from 'vue'
 import { PostgreSQL, sql } from '@codemirror/lang-sql'
 import { supabaseClient } from '../lib/supabase'
 import QueryResults from './QueryResults.vue'
+import { Button } from './ui/button'
+import { Spinner } from './ui/spinner'
+import { Blocks } from 'lucide-vue-next'
+
+const emit = defineEmits(['switch-mode'])
 
 const shema = {
   Nutzer: ['id', 'nutzername', 'name', 'passwort', 'registriert_am', 'bio', 'ist_admin'],
@@ -43,25 +60,22 @@ const currentQuery = ref('SELECT * FROM Nutzer;')
 const queryResult = ref(null)
 const queryError = ref(null)
 const isLoading = ref(false)
-const isSheetOpen = ref(false)
 
 // Führt die SQL-Abfrage aus, indem ein RPC-Call an die Supabase-Funktion 'execute_sql' gesendet wird.
 const runQuery = async () => {
   isLoading.value = true
   queryError.value = null
   queryResult.value = null
-  isSheetOpen.value = false
 
   try {
     const { data, error } = await supabaseClient.rpc('execute_sql', {
       query_text: currentQuery.value,
     })
+    if (error) throw error
     queryResult.value = data
-    if (data && data.length > 0) {
-      isSheetOpen.value = true
-    }
   } catch (error) {
     queryError.value = error
+    console.error(error)
   } finally {
     isLoading.value = false
   }
@@ -69,16 +83,9 @@ const runQuery = async () => {
 </script>
 
 <style scoped>
-.sql-editor {
-  border-radius: 16px;
-  text-align: left;
-  min-height: 200px;
-  overflow: hidden;
-}
-
 /* Editor-Bereich */
 :deep(.cm-editor) {
-  height: 220px;
+  height: 100%;
   background-color: white;
   font-size: 15px;
   padding: 6px;

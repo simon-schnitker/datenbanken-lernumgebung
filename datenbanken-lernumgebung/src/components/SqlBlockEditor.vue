@@ -185,16 +185,19 @@
         </draggable>
       </div>
 
-      <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0">
-        <Button variant="outline" title="Zu SQL wechseln">
-          <code-xml></code-xml>
+      <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0 border-t border-slate-100">
+        <Button @click="emit('switch-mode')" variant="outline" title="Zu SQL wechseln">
+          <code-xml class="w-4 h-4"></code-xml>
         </Button>
-        <Button @click="runQuery">
-          Abfrage ausführen
+        <Button @click="runQuery" :disabled="isLoading">
+          <Spinner v-if="isLoading" />
+          <template v-else>Abfrage ausführen</template>
         </Button>
       </footer>
     </div>
 
+    <!-- Abfrageergebnisse Drawer -->
+    <QueryResults :results="queryResult" />
   </div>
 </template>
 
@@ -207,6 +210,15 @@ import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlo
 import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { supabaseClient } from '../lib/supabase';
+import QueryResults from './QueryResults.vue';
+import { Spinner } from './ui/spinner';
+
+const emit = defineEmits(['switch-mode']);
+
+const queryResult = ref(null);
+const queryError = ref(null);
+const isLoading = ref(false);
 
 const tableNames = Object.keys(schema);
 
@@ -278,9 +290,26 @@ const generatedSql = computed(() => {
   return sqlString + ';';
 });
 
-const runQuery = () => {
-  console.log(generatedSql.value);
-}
+const runQuery = async () => {
+  if (canvasBlocks.value.length === 0) return;
+
+  isLoading.value = true;
+  queryError.value = null;
+  queryResult.value = null;
+
+  try {
+    const { data, error } = await supabaseClient.rpc('execute_sql', {
+      query_text: generatedSql.value,
+    });
+    if (error) throw error;
+    queryResult.value = data;
+  } catch (error) {
+    queryError.value = error;
+    console.error(error);
+  } finally {
+    isLoading.value = false;
+  }
+};
 </script>
 
 <style scoped>
