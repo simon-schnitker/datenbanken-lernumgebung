@@ -7,7 +7,8 @@ import DatabaseModel from './components/DatabaseModel.vue';
 import SqlBlockEditor from './components/SqlBlockEditor.vue';
 import SqlTextEditor from './components/SqlTextEditor.vue';
 import SegmentedControl from './components/SegmentedControl.vue';
-import { Button } from './components/ui/button';
+import 'vue-sonner/style.css'
+import { Toaster } from '@/components/ui/sonner'
 
 const editorMode = ref('blocks'); // 'blocks' oder 'text'
 
@@ -19,62 +20,65 @@ const editorToggleOptions = [
 </script>
 
 <template>
-  <div class="learning-screen">
-    
-    <!-- Titelleiste -->
-    <header class="card p-4 mb-2 flex justify-between items-center">
-      <div>
-        <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
-        <p class="text-sm text-slate-500 font-medium mt-1">von [Autor]</p>
-      </div>
-    </header>
-
-    <!-- Dashboard -->
-    <splitpanes class="flex-1 theme-modern" :maximize-panes="false">
+  <div>
+    <main class="learning-screen">
       
-      <!-- Linke Seite: Editor und EER-Modell -->
-      <pane size="70">
-        <splitpanes horizontal class="theme-modern" :maximize-panes="false">
-          
-          <!-- Oben: Editor -->
-          <pane size="50" min-size="30" max-size="70">
-            <div class="card h-full w-full relative flex flex-col">
-              
-            <!-- Switch zwischen Text-Editor und Block-Editor -->
-            <div class="absolute top-4 right-4 z-20 w-48">
-              <SegmentedControl 
-                v-model="editorMode" 
-                :options="editorToggleOptions" 
-              />
-            </div>
-
-            <!-- Editor Bereich -->
-            <div class="flex-1 overflow-auto">
-              <SqlBlockEditor v-if="editorMode === 'blocks'" @switch-mode="editorMode = 'text'" />
-              <SqlTextEditor v-else @switch-mode="editorMode = 'blocks'" />
-            </div>
-            </div>
-          </pane>
-
-          <!-- Unten: EER-Modell -->
-          <pane size="50">
-            <div class="card h-full w-full">
-               <DatabaseModel class="h-full border-none rounded-none" />
-            </div>
-          </pane>
-
-        </splitpanes>
-      </pane>
-
-      <!-- Rechte Seite: Aufgaben -->
-      <pane size="30" min-size="20" max-size="40">
-        <div class="card h-full w-full p-6 flex flex-col items-center justify-center text-center">
-          <h2 class="font-bold text-xl text-slate-700 mb-2">Lernaufgaben</h2>
-          <p class="text-slate-500">Hier kommen später die Aufgabenstellungen hin.</p>
+      <!-- Titelleiste -->
+      <header class="card p-4 mb-2 flex justify-between items-center">
+        <div>
+          <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
+          <p class="text-sm text-slate-500 font-medium mt-1">von [Autor]</p>
         </div>
-      </pane>
+      </header>
+
+      <!-- Dashboard -->
+      <splitpanes class="flex-1 theme-modern" :maximize-panes="false">
+        
+        <!-- Linke Seite: Editor und EER-Modell -->
+        <pane size="70">
+          <splitpanes horizontal class="theme-modern" :maximize-panes="false">
+            
+            <!-- Oben: Editor -->
+            <pane size="50" min-size="30" max-size="70">
+              <div class="card h-full w-full relative flex flex-col">
+                
+              <!-- Switch zwischen Text-Editor und Block-Editor -->
+              <div class="absolute top-4 right-4 z-20 w-48">
+                <SegmentedControl 
+                  v-model="editorMode" 
+                  :options="editorToggleOptions" 
+                />
+              </div>
+
+              <!-- Editor Bereich -->
+              <div class="flex-1 overflow-auto">
+                <SqlBlockEditor v-if="editorMode === 'blocks'" @switch-mode="editorMode = 'text'" />
+                <SqlTextEditor v-else @switch-mode="editorMode = 'blocks'" />
+              </div>
+              </div>
+            </pane>
+
+            <!-- Unten: EER-Modell -->
+            <pane size="50">
+              <div class="card h-full w-full">
+                <DatabaseModel class="h-full border-none rounded-none" />
+              </div>
+            </pane>
+
+          </splitpanes>
+        </pane>
+
+        <!-- Rechte Seite: Aufgaben -->
+        <pane size="30" min-size="20" max-size="40">
+          <div class="card h-full w-full p-6 flex flex-col items-center justify-center text-center">
+            <h2 class="font-bold text-xl text-slate-700 mb-2">Lernaufgaben</h2>
+            <p class="text-slate-500">Hier kommen später die Aufgabenstellungen hin.</p>
+          </div>
+        </pane>
 
     </splitpanes>
+    </main>
+    <Toaster position="top-center" closeButton />
   </div>
 </template>
 

@@ -60,7 +60,7 @@
               <PackageOpen class="w-8 h-8 text-slate-500" />
             </div>
             <p class="text-base font-medium">Keine Ergebnisse vorhanden</p>
-            <p class="text-sm text-slate-400">Deine Abfrage wurde korrekt ausgeführt, erhält jedoch keine Ergebnisse.</p>
+            <p class="text-sm text-slate-400">Deine SQL-Abfrage ist syntaktisch korrekt! Die Datenbank hat den Befehl verstanden, aber es gibt in den Tabellen einfach keine Daten, die genau auf deine Anfrage passen.</p>
           </div>
         </div>
       </div>

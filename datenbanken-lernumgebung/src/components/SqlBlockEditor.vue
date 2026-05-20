@@ -189,7 +189,7 @@
         <Button @click="emit('switch-mode')" variant="outline" title="Zu SQL wechseln">
           <code-xml class="w-4 h-4"></code-xml>
         </Button>
-        <Button @click="runQuery" :disabled="isLoading">
+        <Button @click="runQuery" :disabled="isLoading || canvasBlocks.length === 0">
           <Spinner v-if="isLoading" />
           <template v-else>Abfrage ausführen</template>
         </Button>
@@ -213,6 +213,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { supabaseClient } from '../lib/supabase';
 import QueryResults from './QueryResults.vue';
 import { Spinner } from './ui/spinner';
+import { toast } from 'vue-sonner';
 
 const emit = defineEmits(['switch-mode']);
 
@@ -290,9 +291,125 @@ const generatedSql = computed(() => {
   return sqlString + ';';
 });
 
-const runQuery = async () => {
-  if (canvasBlocks.value.length === 0) return;
+// Prüft, ob auf der Fläche doppelte Blöcke vorhanden sind, die nur einmal vorkommen dürfen (SELECT, FROM, WHERE, ORDER BY, LIMIT).
+const checkForDuplicates = () => {
+  const blockCounts = {};
+  canvasBlocks.value.forEach(block => {
+    blockCounts[block.type] = (blockCounts[block.type] || 0) + 1;
+  });
 
+  const singleOccurrenceTypes = [
+    { type: BlockType.SELECT, label: 'SELECT' },
+    { type: BlockType.FROM, label: 'FROM' },
+    { type: BlockType.WHERE, label: 'WHERE' },
+    { type: BlockType.ORDER_BY, label: 'ORDER BY' },
+    { type: BlockType.LIMIT, label: 'LIMIT' }
+  ];
+
+  const duplicates = [];
+  singleOccurrenceTypes.forEach(({ type, label }) => {
+    if (blockCounts[type] > 1) {
+      duplicates.push(label);
+    }
+  });
+
+  if (duplicates.length > 0) {
+    toast.dismiss();
+    showValidationError('Doppelte Blöcke', `Du hast folgende Blöcke mehrfach auf die Fläche gezogen: ${duplicates.join(', ')}. Bitte verwende jeden dieser Blöcke nur einmal.`);
+    return false;
+  }
+  return true;
+};
+
+// Prüft, ob die Blöcke in einer logischen Reihenfolge angeordnet sind.
+const validateLogicalOrder = () => {
+  const orderMap = {
+    [BlockType.SELECT]: 1,
+    [BlockType.FROM]: 2,
+    [BlockType.JOIN]: 3,
+    [BlockType.WHERE]: 4,
+    [BlockType.ORDER_BY]: 5,
+    [BlockType.LIMIT]: 6
+  };
+
+  const hints = {
+    [BlockType.SELECT]: 'Der SELECT-Block muss immer ganz oben stehen.',
+    [BlockType.FROM]: 'Der FROM-Block kommt direkt nach dem SELECT-Block.',
+    [BlockType.JOIN]: 'Ein JOIN-Block kommt direkt nach dem FROM-Block (oder einem anderen JOIN-Block).',
+    [BlockType.WHERE]: 'Der WHERE-Block kommt nach dem FROM-Block (und nach eventuellen JOIN-Blöcken).',
+    [BlockType.ORDER_BY]: 'Der ORDER BY-Block kommt nach dem WHERE-Block (oder FROM/JOIN).',
+    [BlockType.LIMIT]: 'Der LIMIT-Block muss ganz am Ende stehen.'
+  };
+
+  for (let i = 0; i < canvasBlocks.value.length - 1; i++) {
+    const current = canvasBlocks.value[i];
+    const next = canvasBlocks.value[i + 1];
+
+    const currentOrder = orderMap[current.type] || 0;
+    const nextOrder = orderMap[next.type] || 0;
+
+    if (currentOrder > nextOrder) {
+      toast.dismiss();
+      showValidationError('Falsche Reihenfolge', `Der ${current.text}-Block darf nicht vor dem ${next.text}-Block stehen.\nTipp: ${hints[next.type]}`);
+      return false;
+    }
+  }
+  return true;
+};
+
+// Prüft, ob in den Blöcken die notwendigen Selektionen getroffen wurden (z.B. dass im FROM-Block eine Tabelle ausgewählt wurde).
+const checkSelections = () => {
+  // FROM-Blöcke prüfen
+  const fromBlocks = canvasBlocks.value.filter(b => b.type === BlockType.FROM);
+  for (const fromBlock of fromBlocks) {
+    if (!fromBlock.selectedTable) {
+      toast.dismiss();
+      showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im FROM-Block aus.');
+      return false;
+    }
+  }
+
+  // ORDER BY-Blöcke prüfen
+  const orderByBlocks = canvasBlocks.value.filter(b => b.type === BlockType.ORDER_BY);
+  for (const orderByBlock of orderByBlocks) {
+    if (!orderByBlock.selectedColumn) {
+      toast.dismiss();
+      showValidationError('Fehlende Spalte', 'Bitte wähle eine Spalte im ORDER BY-Block aus.');
+      return false;
+    }
+  }
+
+  return true;
+};
+
+// Zeigt einen Validierungsfehler als Toast an.
+function showValidationError(title, message) {
+  toast.dismiss();
+  toast(title, {
+    description: message,
+    duration: Infinity,
+    class: '!bg-rose-100 !border-rose-200 !text-rose-900'
+  });
+}
+
+// Übergeordnete Validierungsfunktion
+const validateQuery = () => {
+  if (canvasBlocks.value.length === 0) return false;
+
+  if (!checkForDuplicates()) return false;
+  if (!validateLogicalOrder()) return false;
+  if (!checkSelections()) return false;
+
+  return true;
+};
+
+// Führt die generierte SQL-Abfrage aus, nachdem sie validiert wurde.
+const runQuery = async () => {
+  if (!validateQuery()) {
+    return;
+  }
+
+  toast.dismiss();
   isLoading.value = true;
   queryError.value = null;
   queryResult.value = null;
