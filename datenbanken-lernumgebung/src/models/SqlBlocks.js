@@ -22,6 +22,7 @@ export class SqlBlock {
         this.children = [];
         this.color = "";
         this.icon = null;
+        this.infoText = "";
     }
 
     toString() {
@@ -36,6 +37,7 @@ export class SelectBlock extends SqlBlock {
         this.selectedColumns = ['*'];
         this.color = "bg-indigo-100 border-indigo-200";
         this.icon = MousePointerClick;
+        this.infoText = "Mit diesem Block wählst du die Spalten aus, die in der Ergebnismenge angezeigt werden sollen.";
     }
 
     toString() {
@@ -50,6 +52,7 @@ export class FromBlock extends SqlBlock {
         this.selectedTable = null;
         this.color = 'bg-emerald-100 border-emerald-200';
         this.icon = Database;
+        this.infoText = "Mit diesem Block wählst du die Tabelle aus, aus der die Daten abgerufen werden sollen.";
     }
 
     toString() {
@@ -64,6 +67,7 @@ export class WhereBlock extends SqlBlock {
         this.selectedCondition = null;
         this.color = 'bg-amber-100 border-amber-200';
         this.icon = Filter;
+        this.infoText = "Mit diesem Block filterst du die Zeilen der Tabelle basierend auf einer Bedingung.";
     }
 
     toString() {
@@ -79,6 +83,7 @@ export class OrderByBlock extends SqlBlock {
         this.isAsc = true; // true = ASC, false = DESC
         this.color = 'bg-orange-100 border-orange-200';
         this.icon = ArrowDownUp;
+        this.infoText = "Mit diesem Block sortierst du die Ergebnismenge nach einer bestimmten Spalte auf- oder absteigend.";
     }
 
     toString() {
@@ -93,6 +98,7 @@ export class LimitBlock extends SqlBlock {
         this.limitValue = 10;
         this.color = 'bg-slate-100 border-slate-200';
         this.icon = Hash;
+        this.infoText = "Mit diesem Block begrenzt du die Anzahl der ausgegebenen Zeilen in der Ergebnismenge.";
     }
 
     toString() {
@@ -108,6 +114,7 @@ export class JoinBlock extends SqlBlock {
         this.columnTable2 = null;
         this.color = 'bg-rose-100 border-rose-200';
         this.icon = Merge;
+        this.infoText = "Mit diesem Block verbindest du Zeilen aus zwei Tabellen basierend auf einer gemeinsamen Spalte.";
     }
 
     toString() {

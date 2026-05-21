@@ -11,11 +11,38 @@
       >
         <template #item="{ element }">
           <div 
-            class="py-2 px-3 rounded-md cursor-grab font-medium border border-l-4 transition-transform hover:translate-x-2 duration-250 ease-in-out flex items-center gap-2.5 text-sm"
+            class="py-2 px-3 rounded-md cursor-grab font-medium border border-l-4 transition-transform hover:translate-x-2 duration-250 ease-in-out flex items-center justify-between gap-2.5 text-sm"
             :class="element.color"
           >
-            <component :is="element.icon" class="w-4 h-4" />
-            <span class="uppercase">{{ element.text }}</span>
+            <div class="flex items-center gap-2.5">
+              <component :is="element.icon" class="w-4 h-4" />
+              <span class="uppercase">{{ element.text }}</span>
+            </div>
+            
+            <!-- Ein Hilfe-Icon für weitere Informationen über den Block -->
+            <HoverCard :open-delay="400" :close-delay="100">
+              <HoverCardTrigger as-child>
+                <button 
+                  type="button"
+                  class="text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded-full hover:bg-black/5 flex items-center justify-center shrink-0"
+                  @click.stop
+                  @mousedown.stop
+                >
+                  <CircleHelp class="w-4 h-4" />
+                </button>
+              </HoverCardTrigger>
+              <HoverCardContent class="w-80 p-4 bg-white border border-slate-200 shadow-md">
+                <div class="space-y-1.5">
+                  <h4 class="text-sm font-semibold uppercase flex items-center gap-2">
+                    <component :is="element.icon" class="w-4 h-4" />
+                    {{ element.text }}
+                  </h4>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    {{ element.infoText }}
+                  </p>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
           </div>
         </template>
       </draggable>
@@ -205,9 +232,10 @@
 import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
 import { Button } from './ui/button';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { schema } from '../lib/databaseSchema';
 import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, JoinBlock, BlockType } from '../models/SqlBlocks';
-import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
+import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CircleHelp, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { supabaseClient } from '../lib/supabase';
