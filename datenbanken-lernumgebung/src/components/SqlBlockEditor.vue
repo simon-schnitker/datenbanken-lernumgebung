@@ -319,6 +319,19 @@ const generatedSql = computed(() => {
   return sqlString + ';';
 });
 
+// Prüft, ob die Blöcke SELECT und FROM auf der Fläche vorhanden sind, da sie für eine gültige SQL-Abfrage zwingend notwendig sind.
+function checkForSelectAndFromBlocks() {
+  const hasSelect = canvasBlocks.value.some(block => block.type === BlockType.SELECT);
+  const hasFrom = canvasBlocks.value.some(block => block.type === BlockType.FROM);
+
+  if (!hasSelect || !hasFrom) {
+    toast.dismiss();
+    showValidationError('Fehlende Blöcke', 'Eine gültige SQL-Abfrage benötigt immer einen SELECT-Block und einen FROM-Block.');
+    return false;
+  }
+  return true;
+};
+
 // Prüft, ob auf der Fläche doppelte Blöcke vorhanden sind, die nur einmal vorkommen dürfen (SELECT, FROM, WHERE, ORDER BY, LIMIT).
 const checkForDuplicates = () => {
   const blockCounts = {};
@@ -424,6 +437,7 @@ function showValidationError(title, message) {
 const validateQuery = () => {
   if (canvasBlocks.value.length === 0) return false;
 
+  if (!checkForSelectAndFromBlocks()) return false;
   if (!checkForDuplicates()) return false;
   if (!validateLogicalOrder()) return false;
   if (!checkSelections()) return false;
