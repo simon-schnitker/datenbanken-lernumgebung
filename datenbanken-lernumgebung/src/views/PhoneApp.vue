@@ -8,7 +8,6 @@ const userId = ref(null)
 
 // Prüfen, ob ein Nutzerprofil existiert, indem die userId aus dem localStorage geladen wird.
 onMounted(() => {
-    localStorage.clear() // --- IGNORE ---
   userId.value = localStorage.getItem('userId')
 })
 
