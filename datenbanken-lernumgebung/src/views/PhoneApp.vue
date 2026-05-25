@@ -8,6 +8,7 @@ import CreateProfileView from '@/phoneapp/CreateProfileView.vue'
 import { Home, Search, User, MessageCircle, Loader2 } from 'lucide-vue-next'
 import { supabaseClient } from '@/lib/supabase'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import Button from '@/components/ui/button/Button.vue'
 import Spinner from '@/components/ui/spinner/Spinner.vue'
 
@@ -107,6 +108,48 @@ const submitComment = async () => {
   }
 }
 
+// Beitrag erstellen Zustand
+const isCreatePostOpen = ref(false)
+const newPostText = ref('')
+const isPosting = ref(false)
+const homeViewRef = ref(null)
+
+// Öffnet das Beitrag-Erstellen Bottom-Sheet
+const openCreatePost = () => {
+  isCreatePostOpen.value = true
+}
+
+// Neuen Beitrag in Supabase erstellen und lokal im Feed einfügen
+const createPost = async () => {
+  const text = newPostText.value.trim()
+  if (!text || !userId.value) return
+
+  isPosting.value = true
+  try {
+    // Beitrag in Tabelle 'beiträge' einfügen
+    const { data: postData, error: postErr } = await supabaseClient
+      .from('beiträge')
+      .insert({
+        nutzer_id: userId.value,
+        inhalt: text
+      })
+
+      // Im HomeView-Feed ganz oben einfügen
+      if (homeViewRef.value) {
+        await homeViewRef.value.loadPosts() // Einfach neu laden, damit die Sortierung stimmt und alle Daten korrekt sind
+      }
+
+      // Textfeld zurücksetzen und Bottom-Sheet schließen
+      newPostText.value = ''
+      isCreatePostOpen.value = false
+      
+  } catch (err) {
+    console.error('Error creating post:', err)
+  } finally {
+    isPosting.value = false
+  }
+}
+
 // Hilfsfunktionen für Comment-Avatare und Datum
 const getFirstInitial = (name) => {
   if (!name) return '?'
@@ -146,7 +189,12 @@ const formatDate = (dateStr) => {
         <!-- Hauptinhalt (aktiver Tab) -->
         <div class="flex-1 min-h-0 min-w-0 w-full relative">
           <div class="absolute inset-0">
-            <HomeView v-if="currentTab === 'home'" @open-comments="openComments" />
+            <HomeView 
+              v-if="currentTab === 'home'" 
+              ref="homeViewRef" 
+              @open-comments="openComments" 
+              @open-create-post="openCreatePost" 
+            />
             <SearchView v-else-if="currentTab === 'search'" />
             <ProfileView v-else-if="currentTab === 'profile'" />
           </div>
@@ -274,6 +322,61 @@ const formatDate = (dateStr) => {
                 class="rounded-xl font-bold h-9 px-3.5 text-[10px] cursor-pointer"
               >
                 Senden
+              </Button>
+            </div>
+          </div>
+        </Transition>
+
+        <!-- Bottom Sheet zum Erstellen eines Beitrags -->
+        <Transition name="fade">
+          <div 
+            v-if="isCreatePostOpen" 
+            class="absolute inset-0 bg-black/50 z-40" 
+            @click="isCreatePostOpen = false"
+          ></div>
+        </Transition>
+
+        <Transition name="slide">
+          <div 
+            v-if="isCreatePostOpen" 
+            class="absolute bottom-0 left-0 right-0 h-[60%] bg-white rounded-t-[2rem] shadow-2xl flex flex-col z-50 overflow-hidden"
+          >
+            <!-- Drag Handle -->
+            <div class="w-12 h-1.5 bg-slate-400 rounded-full mx-auto my-3 shrink-0"></div>
+            
+            <!-- Header -->
+            <div class="px-4 pb-3 border-b border-slate-100 flex justify-between items-center shrink-0">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Einen Beitrag posten</h3>
+                <p class="text-[10px] text-slate-500 mt-0.5">Teile deine Gedanken mit der Community</p>
+              </div>
+              <button 
+                @click="isCreatePostOpen = false" 
+                class="text-[10px] font-bold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg cursor-pointer transition-all"
+              >
+                Abbrechen
+              </button>
+            </div>
+
+            <!-- Formular -->
+            <div class="flex-1 p-4 flex flex-col gap-3 min-h-0">
+              <Textarea 
+                v-model="newPostText"
+                placeholder="Was gibt es Neues?"
+                class="flex-1 bg-slate-50 border-slate-200 focus:bg-white text-xs rounded-xl p-3 resize-none font-sans font-medium"
+                :disabled="isPosting"
+              />
+            </div>
+
+            <!-- Footer mit Button -->
+            <div class="p-3 border-t border-slate-100 bg-white shrink-0 flex justify-end">
+              <Button 
+                @click="createPost"
+                :disabled="isPosting || !newPostText.trim()"
+                class="rounded-xl font-bold h-9 px-4 py-2 text-[10px] cursor-pointer flex items-center gap-1.5"
+              >
+                <Loader2 v-if="isPosting" class="w-3.5 h-3.5 animate-spin" />
+                <span>Posten</span>
               </Button>
             </div>
           </div>

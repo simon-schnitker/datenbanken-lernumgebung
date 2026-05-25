@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { supabaseClient } from '@/lib/supabase'
-import { Heart, MessageCircle, RotateCw, Loader2, MessageSquareText } from 'lucide-vue-next'
+import { Heart, MessageCircle, RotateCw, Loader2, MessageSquareText, Plus } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
 import { Input } from '@/components/ui/input'
 
@@ -108,12 +108,14 @@ const toggleLike = async (post) => {
   }
 }
 
-const emit = defineEmits(['open-comments'])
+const emit = defineEmits(['open-comments', 'open-create-post'])
 
 // Öffnet die Kommentare, indem das Event an die PhoneApp emittiert wird
 const openComments = (post) => {
   emit('open-comments', post)
 }
+
+defineExpose({ loadPosts }) // Ermöglicht dem Parent (PhoneApp.vue) den Feed nach dem Erstellen eines Beitrags zu aktualisieren
 
 // Gibt die erste Initiale eines Namens zurück.
 const getFirstInitial = (name) => {
@@ -151,7 +153,7 @@ const formatDate = (dateStr) => {
 </script>
 
 <template>
-  <div class="h-full w-full flex flex-col bg-slate-50 min-w-0 overflow-hidden">
+  <div class="h-full w-full flex flex-col bg-slate-50 min-w-0 overflow-hidden relative">
     <!-- Header mit Titel und Refresh Button -->
     <div class="p-3 bg-white border-b border-slate-100 flex items-center justify-between">
       <div>
@@ -275,6 +277,14 @@ const formatDate = (dateStr) => {
           Aktualisieren
         </button>
       </div>
+      <!-- Floating Action Button zum Erstellen eines Beitrags -->
+      <button 
+        @click="emit('open-create-post')"
+        class="absolute bottom-4 right-4 w-12 h-12 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-all cursor-pointer z-30"
+        title="Beitrag erstellen"
+      >
+        <Plus class="w-6 h-6" />
+      </button>
     </div>
   </div>
 </template>
