@@ -5,7 +5,9 @@
 
     <!-- Phone Content -->
     <div class="flex-1 min-h-0 w-full relative">
-      <slot></slot>
+      <div class="absolute inset-0">
+        <slot></slot>
+      </div>
     </div>
   </div>
 </template>

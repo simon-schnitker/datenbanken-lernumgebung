@@ -1,0 +1,199 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { supabaseClient } from '@/lib/supabase'
+import { Heart, MessageCircle, RotateCw, Loader2, MessageSquareText } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+
+const posts = ref([])
+const isLoading = ref(false)
+const errorMessage = ref('')
+
+// Lädt die Beiträge aus der Datenbank (Maximal 20).
+const loadPosts = async () => {
+  isLoading.value = true
+  errorMessage.value = ''
+  try {
+    const { data, error } = await supabaseClient
+      .from('beiträge')
+      .select(`
+        id,
+        inhalt,
+        erstellt_am,
+        nutzer:nutzer_id (
+          name,
+          nutzername
+        ),
+        likes (count),
+        kommentare (count)
+      `)
+      .order('erstellt_am', { ascending: false })
+      .limit(20)
+
+    if (error) throw error
+    posts.value = data || []
+  } catch (err) {
+    console.error('Error loading posts:', err)
+    errorMessage.value = 'Fehler beim Laden der Beiträge.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// Lädt die Beiträge direkt nach dem Laden dieser View.
+onMounted(() => {
+  loadPosts()
+})
+
+// Gibt die erste Initiale eines Namens zurück.
+const getFirstInitial = (name) => {
+  if (!name) return '?'
+  return name.trim()[0].toUpperCase()
+}
+
+// Gibt einen zufälligen Farbverlauf zurück.
+const getRandomGradient = () => {
+  const gradients = [
+    'from-pink-500 to-rose-500',
+    'from-purple-500 to-indigo-500',
+    'from-blue-500 to-cyan-500',
+    'from-teal-500 to-emerald-500',
+    'from-amber-500 to-orange-500',
+    'from-fuchsia-500 to-purple-500'
+  ]
+
+  let randomIndex = Math.floor(Math.random() * gradients.length)
+  return gradients[randomIndex]
+}
+
+// Formatiert das Datum in ein deutsches Format.
+const formatDate = (dateStr) => {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  return date.toLocaleString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+</script>
+
+<template>
+  <div class="h-full w-full flex flex-col bg-slate-50 min-w-0 overflow-hidden">
+    <!-- Header mit Titel und Refresh Button -->
+    <div class="p-3 bg-white border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">
+          Neuste Beiträge
+        </h2>
+        <p class="text-xs text-slate-500">Aktuelle Neuigkeiten aus der Community</p>
+      </div>
+
+      <Button 
+        @click="loadPosts"
+        :disabled="isLoading"
+        variant="outline"
+        title="Beiträge aktualisieren"
+        class="p-2 w-8 h-8 rounded-full shadow-none"
+      >
+        <RotateCw 
+          class="w-4.5 h-4.5 text-slate-600" 
+          :class="{ 'animate-spin': isLoading }"
+        />
+      </Button>
+    </div>
+
+    <!-- Inhaltsbereich (scrollbare Liste) -->
+    <div class="flex-1 overflow-y-auto p-3 min-h-0 min-w-0 w-full">
+      <!-- Loading-Zustand -->
+      <div v-if="isLoading && posts.length === 0" class="flex flex-col items-center justify-center py-20 gap-3">
+        <Spinner class="w-8 h-8 text-slate-400" />
+        <p class="text-xs text-slate-400 font-medium">Lade Beiträge...</p>
+      </div>
+
+      <!-- Fehler-Zustand -->
+      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center py-16 text-center text-rose-500">
+        <p class="text-sm font-medium">{{ errorMessage }}</p>
+        <button 
+          @click="loadPosts" 
+          class="mt-3 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-xl transition-all"
+        >
+          Erneut versuchen
+        </button>
+      </div>
+
+      <!-- Beiträge Liste -->
+      <div v-else-if="posts.length > 0" class="flex flex-col gap-2 min-w-0 w-full">
+        <div 
+          v-for="post in posts" 
+          :key="post.id"
+          class="flex gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 hover:bg-slate-100 transition-all duration-300 cursor-pointer min-w-0 w-full"
+        >
+          <!-- Erste Initiale vom Namen im Kreis -->
+          <div 
+            class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0 bg-gradient-to-br"
+            :class="getRandomGradient()"
+          >
+            {{ getFirstInitial(post.nutzer?.name || '?') }}
+          </div>
+
+          <!-- Post-Details -->
+          <div class="flex-1 min-w-0">
+            <!-- Kopfzeile: Name links, Datum & Uhrzeit rechts -->
+            <div class="flex justify-between items-baseline gap-2">
+              <span class="font-bold text-slate-800 text-sm truncate">
+                {{ post.nutzer?.name || 'Unbekannt' }}
+              </span>
+              <span class="text-[10px] text-slate-400 shrink-0 font-medium">
+                {{ formatDate(post.erstellt_am) }}
+              </span>
+            </div>
+
+            <!-- Username -->
+            <div class="text-[11px] text-slate-400">
+              @{{ post.nutzer?.nutzername || 'unbekannt' }}
+            </div>
+
+            <!-- Beitrags-Text -->
+            <p class="text-xs text-slate-600 mt-2.5 break-words break-all whitespace-pre-wrap">
+              {{ post.inhalt }}
+            </p>
+            
+            <!-- Interaktionen (Likes & Kommentare) -->
+            <div class="flex items-center gap-6 mt-3.5 text-slate-450 border-t border-slate-50 pt-2.5">
+              <!-- Herz (Likes) -->
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <Heart class="w-4 h-4 text-slate-400" />
+                <span class="text-xs font-semibold">{{ post.likes?.[0]?.count ?? 0 }}</span>
+              </div>
+              
+              <!-- Kommentar -->
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <MessageCircle class="w-4 h-4 text-slate-400" />
+                <span class="text-xs font-semibold">{{ post.kommentare?.[0]?.count ?? 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leere Beiträge Zustand -->
+      <div v-else class="flex flex-col items-center justify-center py-20 text-center">
+        <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+          <MessageSquareText class="w-5.5 h-5.5 text-slate-400" />
+        </div>
+        <h3 class="font-semibold text-slate-700 text-sm">Keine Beiträge</h3>
+        <p class="text-xs text-slate-400 mt-1 max-w-[220px]">
+          Es gibt noch keine Beiträge in der Datenbank.
+        </p>
+        <button 
+          @click="loadPosts" 
+          class="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-xl transition-all"
+        >
+          Aktualisieren
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
