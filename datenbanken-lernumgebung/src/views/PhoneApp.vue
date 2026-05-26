@@ -14,10 +14,15 @@ import Spinner from '@/components/ui/spinner/Spinner.vue'
 
 const userId = ref(null)
 const currentTab = ref('home')
+const inspectedUserId = ref(null)
 
 onMounted(() => {
   userId.value = localStorage.getItem('userId')
 })
+
+const handleOpenProfile = (id) => {
+  inspectedUserId.value = id
+}
 
 const handleProfileCreated = (newUserId) => {
   localStorage.setItem('userId', newUserId)
@@ -185,7 +190,15 @@ const formatDate = (dateStr) => {
 <template>
   <div class="w-full h-full flex justify-center items-center p-4 box-border">
     <PhoneShell>
-      <div v-if="userId" class="h-full w-full flex flex-col min-w-0 overflow-hidden relative">
+      <!-- Fremdes Benutzerprofil ansehen (überlagert das Tab-Layout) -->
+      <ProfileView 
+        v-if="inspectedUserId" 
+        :profile-user-id="inspectedUserId" 
+        :show-back-button="true"
+        @back="inspectedUserId = null" 
+      />
+
+      <div v-else-if="userId" class="h-full w-full flex flex-col min-w-0 overflow-hidden relative">
         <!-- Hauptinhalt (aktiver Tab) -->
         <div class="flex-1 min-h-0 min-w-0 w-full relative">
           <div class="absolute inset-0">
@@ -194,9 +207,17 @@ const formatDate = (dateStr) => {
               ref="homeViewRef" 
               @open-comments="openComments" 
               @open-create-post="openCreatePost" 
+              @open-profile="handleOpenProfile"
             />
-            <SearchView v-else-if="currentTab === 'search'" />
-            <ProfileView v-else-if="currentTab === 'profile'" />
+            <SearchView 
+              v-else-if="currentTab === 'search'" 
+              @open-profile="handleOpenProfile"
+            />
+            <ProfileView 
+              v-else-if="currentTab === 'profile'" 
+              :profile-user-id="userId" 
+              :show-back-button="false"
+            />
           </div>
         </div>
         

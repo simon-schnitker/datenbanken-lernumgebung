@@ -10,6 +10,8 @@ const users = ref<any[]>([])
 const isLoading = ref(false)
 const errorMessage = ref('')
 
+const emit = defineEmits(['open-profile'])
+
 // Debounce-Timer
 let debounceTimeout: any = null
 
@@ -122,6 +124,7 @@ const getRandomGradient = () => {
         <div 
           v-for="user in users" 
           :key="user.id"
+          @click="emit('open-profile', user.id)"
           class="flex items-center gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
         >
           <!-- Initiale Avatar Kreis -->

@@ -19,9 +19,11 @@ const loadPosts = async () => {
       .from('beiträge')
       .select(`
         id,
+        nutzer_id,
         inhalt,
         erstellt_am,
         nutzer:nutzer_id (
+          id,
           name,
           nutzername
         ),
@@ -108,14 +110,26 @@ const toggleLike = async (post) => {
   }
 }
 
-const emit = defineEmits(['open-comments', 'open-create-post'])
+const emit = defineEmits(['open-comments', 'open-create-post', 'open-profile'])
 
 // Öffnet die Kommentare, indem das Event an die PhoneApp emittiert wird
 const openComments = (post) => {
   emit('open-comments', post)
 }
 
-defineExpose({ loadPosts }) // Ermöglicht dem Parent (PhoneApp.vue) den Feed nach dem Erstellen eines Beitrags zu aktualisieren
+// Öffnet das Profil eines Nutzers
+const openUserProfile = (nutzerId) => {
+  if (nutzerId) {
+    emit('open-profile', nutzerId)
+  }
+}
+
+// Fügt einen neu erstellten Beitrag lokal ganz oben in der Liste ein
+const addPostToFeed = (newPost) => {
+  posts.value.unshift(newPost)
+}
+
+defineExpose({ loadPosts, addPostToFeed }) // Ermöglicht dem Parent den Feed zu steuern/aktualisieren
 
 // Gibt die erste Initiale eines Namens zurück.
 const getFirstInitial = (name) => {
@@ -205,7 +219,8 @@ const formatDate = (dateStr) => {
         >
           <!-- Erste Initiale vom Namen im Kreis -->
           <div 
-            class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0 bg-gradient-to-br"
+            @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
+            class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0 bg-gradient-to-br cursor-pointer hover:opacity-90 active:scale-95 transition-all"
             :class="getRandomGradient()"
           >
             {{ getFirstInitial(post.nutzer?.name || '?') }}
@@ -215,7 +230,10 @@ const formatDate = (dateStr) => {
           <div class="flex-1 min-w-0">
             <!-- Kopfzeile: Name links, Datum & Uhrzeit rechts -->
             <div class="flex justify-between items-baseline gap-2">
-              <span class="font-bold text-slate-800 text-sm truncate">
+              <span 
+                @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
+                class="font-bold text-slate-800 text-sm truncate hover:underline cursor-pointer"
+              >
                 {{ post.nutzer?.name || 'Unbekannt' }}
               </span>
               <span class="text-[10px] text-slate-400 shrink-0 font-medium">
@@ -224,7 +242,10 @@ const formatDate = (dateStr) => {
             </div>
 
             <!-- Username -->
-            <div class="text-[11px] text-slate-400">
+            <div 
+              @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
+              class="text-[11px] text-slate-400 hover:underline cursor-pointer inline-block"
+            >
               @{{ post.nutzer?.nutzername || 'unbekannt' }}
             </div>
 
