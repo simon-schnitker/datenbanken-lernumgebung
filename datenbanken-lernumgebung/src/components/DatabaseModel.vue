@@ -8,7 +8,7 @@
 
     <!-- Canvas, um das EER-Modell darzustellen, Scrollen zum Zoomen, Ziehen zum Verschieben -->
     <VueFlow 
-      :nodes="nodes" 
+      :nodes="nodes"
       :edges="edges" 
       :fit-view-on-init="true"
       :min-zoom="0.4"
@@ -27,8 +27,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { VueFlow, MarkerType, useVueFlow } from '@vue-flow/core';
+import { ref, onMounted } from 'vue';
+import { VueFlow, useVueFlow } from '@vue-flow/core';
 import { Background } from '@vue-flow/background';
 import TableNode from './TableNode.vue';
 
@@ -36,12 +36,17 @@ import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
 import Button from './ui/button/Button.vue';
 
-const { fitView } = useVueFlow();
+const { fitView, onPaneReady } = useVueFlow();
 
 // Setzt die Ansicht auf die Tabellen zurück.
 const resetView = () => {
   fitView({ padding: 0.2, duration: 800 }); 
 };
+
+// Automatisch zentrieren, wenn das Pane geladen ist
+onPaneReady(() => {
+    fitView({ padding: 0.2 });
+});
 
 // Definiert die Tabellen und deren Positionen.
 const nodes = ref([
@@ -53,9 +58,8 @@ const nodes = ref([
       tableName: 'Follower',
       headerColor: 'bg-olive-500',
       columns: [
-        { name: 'id', type: 'INT', isPrimary: true },
-        { name: 'folger_id', type: 'INT', isForeign: true },
-        { name: 'gefolgter_id', type: 'INT', isForeign: true }
+        { name: 'folger_id', type: 'INT', isPrimary: true, isForeign: true },
+        { name: 'gefolgter_id', type: 'INT', isPrimary: true, isForeign: true }
       ]
     }
   },
@@ -80,14 +84,13 @@ const nodes = ref([
   {
     id: 'table-likes',
     type: 'table',
-    position: { x: 700, y: 50 },
+    position: { x: 750, y: 100 },
     data: {
       tableName: 'Likes',
       headerColor: 'bg-rose-400',
       columns: [
-        { name: 'id', type: 'INT', isPrimary: true },
-        { name: 'nutzer_id', type: 'INT', isForeign: true },
-        { name: 'beitrag_id', type: 'INT', isForeign: true }
+        { name: 'nutzer_id', type: 'INT', isPrimary: true, isForeign: true },
+        { name: 'beitrag_id', type: 'INT', isPrimary: true, isForeign: true }
       ]
     }
   },
@@ -109,7 +112,7 @@ const nodes = ref([
   {
     id: 'table-kommentare',
     type: 'table',
-    position: { x: 700, y: 400 },
+    position: { x: 750, y: 400 },
     data: {
       tableName: 'Kommentare',
       headerColor: 'bg-mauve-500',
@@ -139,7 +142,7 @@ const createEdge = (id, sourceTable, sourceColumn, sourceSide, targetTable, targ
   target: `table-${targetTable}`,
   targetHandle: `${targetSide}-target-${targetColumn}`,
   animated: true,
-  style: { stroke: 'var(--color-slate-800)', strokeWidth: 2, strokeDasharray: '5 5' },
+  style: { stroke: 'var(--color-slate-500)', strokeWidth: 2, strokeDasharray: '5 5' },
   type: 'default',
 });
 

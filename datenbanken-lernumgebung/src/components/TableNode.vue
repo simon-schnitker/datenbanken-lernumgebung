@@ -12,16 +12,16 @@
       <div 
         v-for="col in data.columns" 
         :key="col.name"
-        class="px-3 py-1.5 text-sm flex items-center gap-2"
+        class="px-3 py-1.5 text-sm flex items-center gap-2 relative hover:bg-slate-100 transition-colors"
       >
         <!-- Diese Handles sind Punkte an denen man die Kanten anbringen kann (Linke Seite) -->
         <Handle type="target" :id="`left-target-${col.name}`" position="left" class="opacity-0" />
         <Handle type="source" :id="`left-source-${col.name}`" position="left" class="opacity-0" />
         
         <!-- Schlüssel-Symbole -->
-        <div class="w-5 flex justify-center">
-          <span v-if="col.isPrimary" class="text-xs" title="Primärschlüssel">🔑</span>
-          <span v-else-if="col.isForeign" class="text-xs" title="Fremdschlüssel">🗝️</span>
+        <div class="w-6 flex justify-center items-center gap-0.5">
+          <KeyRound v-if="col.isPrimary" class="w-3.5 h-3.5 text-amber-600" title="Primärschlüssel" />
+          <KeyRound v-if="col.isForeign" class="w-3.5 h-3.5 text-slate-500" title="Fremdschlüssel" />
         </div>
 
         <!-- Spaltenname -->
@@ -44,6 +44,7 @@
 
 <script setup>
 import { Handle } from '@vue-flow/core';
+import { KeyRound } from 'lucide-vue-next';
 
 defineProps(['data']);
 </script>

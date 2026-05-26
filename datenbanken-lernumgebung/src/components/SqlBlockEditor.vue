@@ -70,17 +70,17 @@
               class="py-3 px-3 rounded-md border border-l-4 relative flex items-center group cursor-move"
               :class="element.color"
             >
-              <div class="w-28 flex items-center gap-3.5">
+              <div class="w-30 flex items-center gap-3.5">
                 <component :is="element.icon" class="w-4.5 h-4.5" />
                 <span class="font-semibold uppercase">{{ element.text }}</span>
               </div>
               
               <div class="flex-none">
                 <template v-if="element.type === BlockType.SELECT">
-                  <Select 
+                  <Select
                   multiple v-model="element.selectedColumns"
                   @update:model-value="handleSelectionChange(element, $event)">
-                    <SelectTrigger>
+                    <SelectTrigger class="bg-white border-slate-200">
                       <SelectValue placeholder="Spalte(n) wählen" />
                     </SelectTrigger>
                     <SelectContent>
@@ -96,7 +96,7 @@
                 </template>
                 <template v-else-if="element.type === BlockType.FROM">
                   <Select v-model="element.selectedTable">
-                    <SelectTrigger>
+                    <SelectTrigger class="bg-white border-slate-200">
                       <SelectValue placeholder="Tabelle wählen" />
                     </SelectTrigger>
                     <SelectContent>
@@ -114,7 +114,7 @@
                 <template v-else-if="element.type === BlockType.ORDER_BY">
                   <div class="flex items-center gap-2">
                     <Select v-model="element.selectedColumn">
-                      <SelectTrigger>
+                      <SelectTrigger class="bg-white border-slate-200">
                         <SelectValue placeholder="Spalte wählen" />
                       </SelectTrigger>
                       <SelectContent>
@@ -138,7 +138,7 @@
                 </template>
                 <template v-else-if="element.type === BlockType.LIMIT">
                   <NumberField id="age" v-model="element.limitValue" :min="1" :max="100" class="w-28">
-                    <NumberFieldContent >
+                    <NumberFieldContent class="bg-white border-slate-200 rounded-md">
                       <NumberFieldDecrement />
                       <NumberFieldInput />
                       <NumberFieldIncrement />
@@ -148,7 +148,7 @@
                 <template v-else-if="element.type === BlockType.JOIN">
                   <div class="flex flex-row gap-2">
                     <Select v-model="element.selectedTable">
-                      <SelectTrigger>
+                      <SelectTrigger class="bg-white border-slate-200">
                         <SelectValue placeholder="Tabelle wählen" />
                       </SelectTrigger>
                       <SelectContent>
@@ -162,7 +162,7 @@
                     <div class="flex flex-row gap-2 items-center">
                       <span class="font-semibold text-[15px]">ON</span>
                       <Select v-model="element.columnTable1">
-                        <SelectTrigger>
+                        <SelectTrigger class="bg-white border-slate-200">
                           <SelectValue placeholder="Spalte wählen" />
                         </SelectTrigger>
                         <SelectContent>
@@ -178,7 +178,7 @@
                       <span class="font-semibold">=</span>
                       <!-- Nur die Spalten der selektierten Tabelle aus dem Join block anzeigen -->
                       <Select v-model="element.columnTable2">
-                        <SelectTrigger>
+                        <SelectTrigger class="bg-white border-slate-200">
                           <SelectValue placeholder="Spalte wählen" />
                         </SelectTrigger>
                         <SelectContent>

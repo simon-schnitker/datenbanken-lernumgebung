@@ -62,6 +62,7 @@ const editorToggleOptions = [
 
 .theme-modern.splitpanes .splitpanes__pane {
   background-color: transparent;
+  transition: none !important;
 }
 
 .theme-modern.splitpanes .splitpanes__splitter {
