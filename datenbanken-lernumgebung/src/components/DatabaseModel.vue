@@ -76,8 +76,7 @@ const nodes = ref([
         { name: 'name', type: 'VARCHAR' },
         { name: 'passwort', type: 'VARCHAR' },
         { name: 'registriert_am', type: 'TIMESTAMP' },
-        { name: 'bio', type: 'TEXT' },
-        { name: 'ist_admin', type: 'BOOLEAN' }
+        { name: 'bio', type: 'TEXT' }
       ]
     }
   },

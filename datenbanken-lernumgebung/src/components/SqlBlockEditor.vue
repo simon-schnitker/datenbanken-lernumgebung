@@ -87,8 +87,8 @@
                       <SelectItem value="*">*</SelectItem>
                       <SelectGroup v-for="group in availableColumns" :key="group.table">
                         <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
-                        <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
-                          {{ column }}
+                        <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
+                          {{ column.name }}
                         </SelectItem>
                       </SelectGroup>
                     </SelectContent>
@@ -109,7 +109,99 @@
                   </Select>
                 </template>
                 <template v-else-if="element.type === BlockType.WHERE">
-                  <span class="text-sm opacity-60 italic ml-2">Einstellungen hier...</span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Spalten-Auswahl -->
+                    <Select 
+                      :model-value="element.selectedColumn ? element.selectedColumn.name : undefined"
+                      @update:model-value="(val) => handleWhereColumnChange(element, val)"
+                    >
+                      <SelectTrigger class="bg-white border-slate-200 min-w-[150px]">
+                        <SelectValue placeholder="Spalte wählen" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem v-if="availableColumns.length === 0" value="none" disabled>
+                          Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.
+                        </SelectItem>
+                        <SelectGroup v-for="group in availableColumns" :key="group.table">
+                          <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                          <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
+                            {{ column.name }}
+                          </SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+
+                    <!-- Operator-Auswahl (nur wenn Spalte ausgewählt ist) -->
+                    <template v-if="element.selectedColumn">
+                      <Select v-model="element.selectedOperator">
+                        <SelectTrigger class="bg-white border-slate-200 min-w-[70px]">
+                          <SelectValue placeholder="Operator" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <template v-if="element.selectedColumn.type === 'integer' || element.selectedColumn.type === 'timestamp'">
+                            <SelectItem value="=">=</SelectItem>
+                            <SelectItem value="<">&lt;</SelectItem>
+                            <SelectItem value=">">&gt;</SelectItem>
+                            <SelectItem value="<=">&lt;=</SelectItem>
+                            <SelectItem value=">=">&gt;=</SelectItem>
+                          </template>
+                          <template v-else-if="element.selectedColumn.type === 'varchar' || element.selectedColumn.type === 'text'">
+                            <SelectItem value="=">=</SelectItem>
+                            <SelectItem value="LIKE">LIKE</SelectItem>
+                          </template>
+                        </SelectContent>
+                      </Select>
+
+                      <!-- Wert-Eingabe (Textfeld oder CalendarPicker) -->
+                      <!-- varchar oder text: normales Textfeld -->
+                      <template v-if="element.selectedColumn.type === 'varchar' || element.selectedColumn.type === 'text'">
+                        <Input 
+                          type="text" 
+                          v-model="element.selectedValue" 
+                          placeholder="Wert eingeben" 
+                          class="bg-white border-slate-200 w-40 h-9"
+                        />
+                      </template>
+
+                      <!-- integer: Textfeld, wo nur Zahlen eingegeben werden können -->
+                      <template v-else-if="element.selectedColumn.type === 'integer'">
+                        <Input 
+                          type="text" 
+                          v-model="element.selectedValue" 
+                          @input="element.selectedValue = element.selectedValue.replace(/[^0-9-]/g, '')"
+                          placeholder="Zahl eingeben" 
+                          class="bg-white border-slate-200 w-40 h-9"
+                        />
+                      </template>
+
+                      <!-- timestamp: CalendarPicker -->
+                      <template v-else-if="element.selectedColumn.type === 'timestamp'">
+                        <Popover v-slot="{ close }">
+                          <PopoverTrigger as-child>
+                            <Button
+                              variant="outline"
+                              class="w-48 justify-between font-normal bg-white border-slate-200 h-9"
+                            >
+                              {{ element.selectedValue ? formatDateString(element.selectedValue) : "Datum wählen" }}
+                              <ChevronDown class="w-4 h-4 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent class="w-auto overflow-hidden p-0" align="start">
+                            <Calendar
+                              :model-value="getCalendarValue(element.selectedValue)"
+                              layout="month-and-year"
+                              @update:model-value="(value) => {
+                                if (value) {
+                                  element.selectedValue = value.toString();
+                                  close();
+                                }
+                              }"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </template>
+                    </template>
+                  </div>
                 </template>
                 <template v-else-if="element.type === BlockType.ORDER_BY">
                   <div class="flex items-center gap-2">
@@ -121,8 +213,8 @@
                         <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.</SelectItem>
                         <SelectGroup v-for="group in availableColumns" :key="group.table">
                           <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
-                          <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
-                            {{ column }}
+                          <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
+                            {{ column.name }}
                           </SelectItem>
                         </SelectGroup>
                       </SelectContent>
@@ -169,8 +261,8 @@
                           <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.</SelectItem>
                           <SelectGroup v-for="group in availableColumns" :key="group.table">
                             <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
-                            <SelectItem v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
-                              {{ column }}
+                            <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
+                              {{ column.name }}
                             </SelectItem>
                           </SelectGroup>
                         </SelectContent>
@@ -182,10 +274,10 @@
                           <SelectValue placeholder="Spalte wählen" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectGroup v-for="group in allColumnGroups" :key="group.table">
-                            <SelectLabel v-if="group.table === element.selectedTable" class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
-                            <SelectItem v-if="group.table === element.selectedTable" v-for="column in group.columns" :key="group.table + '.' + column" :value="group.table + '.' + column">
-                              {{ column }}
+                          <SelectGroup v-if="element.selectedTable">
+                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ element.selectedTable }}</SelectLabel>
+                            <SelectItem v-for="column in getColumnsForTable(element.selectedTable)" :key="element.selectedTable + '.' + column.name" :value="element.selectedTable + '.' + column.name">
+                              {{ column.name }}
                             </SelectItem>
                           </SelectGroup>
                         </SelectContent>
@@ -233,11 +325,15 @@ import { ref, computed } from 'vue';
 import draggable from 'vuedraggable';
 import { Button } from './ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { schema } from '../lib/databaseSchema';
+import { schema, Column } from '../lib/databaseSchema';
 import { createBlock, SelectBlock, FromBlock, WhereBlock, OrderByBlock, LimitBlock, JoinBlock, BlockType } from '../models/SqlBlocks';
-import { ArrowDownAZ, ArrowDownZA, Blocks, Camera, CameraIcon, CircleHelp, CodeXml, LucideChartNoAxesColumn, SquareDashedMousePointer, X } from 'lucide-vue-next';
-import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { ArrowDownAZ, ArrowDownZA, CircleHelp, CodeXml, SquareDashedMousePointer, X, ChevronDown } from 'lucide-vue-next';
+import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@/components/ui/number-field';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from './ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Calendar } from './ui/calendar';
+import { getLocalTimeZone, today, parseDate } from '@internationalized/date';
 import { supabaseClient } from '../lib/supabase';
 import QueryResults from './QueryResults.vue';
 import { Spinner } from './ui/spinner';
@@ -268,6 +364,56 @@ const handleSelectionChange = (element, newSelection) => {
   element.selectedColumns = newSelection;
 };
 
+const getCalendarValue = (val) => {
+  if (!val) return today(getLocalTimeZone());
+  try {
+    return parseDate(val);
+  } catch {
+    return today(getLocalTimeZone());
+  }
+};
+
+const formatDateString = (val) => {
+  if (!val) return '';
+  try {
+    const dateValue = parseDate(val);
+    return dateValue.toDate(getLocalTimeZone()).toLocaleDateString('de-DE');
+  } catch {
+    return val;
+  }
+};
+
+const getColumnsForTable = (tableName) => {
+  if (!tableName) return [];
+  return schema[tableName] || [];
+};
+
+const handleWhereColumnChange = (element, qualifiedName) => {
+  if (!qualifiedName || qualifiedName === 'none') {
+    element.selectedColumn = null;
+    element.selectedOperator = null;
+    element.selectedValue = '';
+    return;
+  }
+  const [tableName, colName] = qualifiedName.split('.');
+  const colObj = schema[tableName]?.find(c => c.name === colName);
+  if (colObj) {
+    element.selectedColumn = new Column(qualifiedName, colObj.type);
+    element.selectedOperator = '=';
+    if (colObj.type === 'integer') {
+      element.selectedValue = '0';
+    } else if (colObj.type === 'timestamp') {
+      element.selectedValue = today(getLocalTimeZone()).toString();
+    } else {
+      element.selectedValue = '';
+    }
+  } else {
+    element.selectedColumn = null;
+    element.selectedOperator = null;
+    element.selectedValue = '';
+  }
+};
+
 const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
@@ -279,16 +425,6 @@ const paletteBlocks = ref([
 
 const canvasBlocks = ref([]);
 
-class GroupedColumn {
-  constructor(table) {
-    this.table = table;
-    this.columns = schema[table];
-  }
-}
-
-const allColumnGroups = computed(() => {
-  return Object.keys(schema).map(tableName => new GroupedColumn(tableName));
-});
 
 const availableColumns = computed(() => {
   const groups = [];
@@ -406,6 +542,26 @@ const checkSelections = () => {
     if (!fromBlock.selectedTable) {
       toast.dismiss();
       showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im FROM-Block aus.');
+      return false;
+    }
+  }
+
+  // WHERE-Blöcke prüfen
+  const whereBlocks = canvasBlocks.value.filter(b => b.type === BlockType.WHERE);
+  for (const whereBlock of whereBlocks) {
+    if (!whereBlock.selectedColumn) {
+      toast.dismiss();
+      showValidationError('Fehlende Spalte', 'Bitte wähle eine Spalte im WHERE-Block aus.');
+      return false;
+    }
+    if (!whereBlock.selectedOperator) {
+      toast.dismiss();
+      showValidationError('Fehlender Operator', 'Bitte wähle einen Operator im WHERE-Block aus.');
+      return false;
+    }
+    if (whereBlock.selectedValue === undefined || whereBlock.selectedValue === null || whereBlock.selectedValue === '') {
+      toast.dismiss();
+      showValidationError('Fehlender Wert', 'Bitte gib einen Wert im WHERE-Block ein.');
       return false;
     }
   }

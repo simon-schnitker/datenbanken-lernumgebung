@@ -27,7 +27,7 @@
     "codemirror": "^6.0.2",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^3.0.4",
-    "reka-ui": "^2.9.7",
+    "reka-ui": "^2.9.8",
     "splitpanes": "^4.0.4",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.2.4",

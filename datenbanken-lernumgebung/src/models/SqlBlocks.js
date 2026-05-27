@@ -64,15 +64,27 @@ export class FromBlock extends SqlBlock {
 export class WhereBlock extends SqlBlock {
     constructor() {
         super('Where', BlockType.WHERE);
-        this.selectedCondition = null;
+        this.selectedColumn = null;
+        this.selectedOperator = null;
+        this.selectedValue = '';
         this.color = 'bg-amber-100 border-amber-200';
         this.icon = Filter;
         this.infoText = "Mit diesem Block filterst du die Zeilen der Tabelle basierend auf einer Bedingung.";
     }
 
     toString() {
-        if (!this.selectedCondition) return 'WHERE';
-        return `WHERE ${this.selectedCondition}`;
+        if (!this.selectedColumn || !this.selectedOperator) return 'WHERE';
+        
+        let valueStr = this.selectedValue;
+        if (this.selectedColumn.type === 'varchar' || this.selectedColumn.type === 'text') {
+            valueStr = `'${this.selectedValue}'`;
+        } else if (this.selectedColumn.type === 'timestamp') {
+            valueStr = `'${this.selectedValue}'`;
+        } else {
+            valueStr = this.selectedValue || '0';
+        }
+
+        return `WHERE ${this.selectedColumn.name} ${this.selectedOperator} ${valueStr}`;
     }
 }
 
