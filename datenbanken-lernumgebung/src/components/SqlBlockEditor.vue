@@ -321,7 +321,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import draggable from 'vuedraggable';
 import { Button } from './ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
@@ -417,8 +417,8 @@ const handleWhereColumnChange = (element, qualifiedName) => {
 const paletteBlocks = ref([
   new SelectBlock(),
   new FromBlock(),
-  new WhereBlock(),
   new JoinBlock(),
+  new WhereBlock(),
   new OrderByBlock(),
   new LimitBlock(),
 ]);
@@ -441,14 +441,63 @@ const availableColumns = computed(() => {
   return groups;
 });
 
+// Wenn sich die verfügbaren Spalten ändern (z.B. durch Hinzufügen/Ändern eines FROM-Blocks), überprüfen wir alle Blöcke auf der Fläche und entfernen ungültige Spaltenselektionen.
+watch(availableColumns, (newGroups) => {
+  const validColumns = new Set();
+  newGroups.forEach(group => {
+    group.columns.forEach(col => {
+      validColumns.add(`${group.table}.${col.name}`);
+    });
+  });
+
+  canvasBlocks.value.forEach(block => {
+    if (block.type === BlockType.SELECT) {
+      let filtered = block.selectedColumns.filter(col => col === '*' || validColumns.has(col));
+      if (filtered.length === 0 || (filtered.length === 1 && filtered[0] === '*')) {
+        filtered = ['*'];
+      }
+      block.selectedColumns = filtered;
+      block.oldSelection = [...filtered];
+    }
+    else if (block.type === BlockType.WHERE) {
+      if (block.selectedColumn && !validColumns.has(block.selectedColumn.name)) {
+        block.selectedColumn = null;
+        block.selectedOperator = null;
+        block.selectedValue = '';
+      }
+    }
+    else if (block.type === BlockType.ORDER_BY) {
+      if (block.selectedColumn && !validColumns.has(block.selectedColumn)) {
+        block.selectedColumn = null;
+      }
+    }
+    else if (block.type === BlockType.JOIN) {
+      if (block.columnTable1 && !validColumns.has(block.columnTable1)) {
+        block.columnTable1 = null;
+      }
+      if (block.selectedTable) {
+        const joinTableCols = new Set(schema[block.selectedTable]?.map(c => `${block.selectedTable}.${c.name}`) || []);
+        if (block.columnTable2 && !joinTableCols.has(block.columnTable2)) {
+          block.columnTable2 = null;
+        }
+      } else {
+        block.columnTable2 = null;
+      }
+    }
+  });
+}, { deep: true });
+
+// Klont einen Block aus der Palette, damit er auf die Fläche gezogen werden kann.
 const cloneBlock = (blockTemplate) => {
   return createBlock(blockTemplate.type);
 };
 
+// Entfernt einen Block von der Fläche basierend auf seinem Index.
 const removeBlock = (index) => {
   canvasBlocks.value.splice(index, 1);
 };
 
+// Generiert den SQL-String basierend auf den Blöcken, die sich aktuell auf der Fläche befinden. Jeder Block hat eine toString()-Methode, die seine SQL-Repräsentation zurückgibt.
 const generatedSql = computed(() => {
   if (canvasBlocks.value.length === 0) return '-- Ziehe Blöcke auf die Fläche --';
   const sqlString = canvasBlocks.value.map(block => block.toString()).join('\n');
@@ -466,7 +515,7 @@ function checkForSelectAndFromBlocks() {
     return false;
   }
   return true;
-};
+}
 
 // Prüft, ob auf der Fläche doppelte Blöcke vorhanden sind, die nur einmal vorkommen dürfen (SELECT, FROM, WHERE, ORDER BY, LIMIT).
 const checkForDuplicates = () => {
@@ -536,6 +585,8 @@ const validateLogicalOrder = () => {
 
 // Prüft, ob in den Blöcken die notwendigen Selektionen getroffen wurden (z.B. dass im FROM-Block eine Tabelle ausgewählt wurde).
 const checkSelections = () => {
+  const selectedTables = [];
+
   // FROM-Blöcke prüfen
   const fromBlocks = canvasBlocks.value.filter(b => b.type === BlockType.FROM);
   for (const fromBlock of fromBlocks) {
@@ -544,6 +595,7 @@ const checkSelections = () => {
       showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im FROM-Block aus.');
       return false;
     }
+    selectedTables.push(fromBlock.selectedTable);
   }
 
   // WHERE-Blöcke prüfen
@@ -564,6 +616,32 @@ const checkSelections = () => {
       showValidationError('Fehlender Wert', 'Bitte gib einen Wert im WHERE-Block ein.');
       return false;
     }
+  }
+
+  // JOIN-Blöcke prüfen
+  const joinBlocks = canvasBlocks.value.filter(b => b.type === BlockType.JOIN);
+  for (const joinBlock of joinBlocks) {
+    if (!joinBlock.selectedTable) {
+      toast.dismiss();
+      showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im JOIN-Block aus.');
+      return false;
+    }
+    if (selectedTables.includes(joinBlock.selectedTable)) {
+      toast.dismiss();
+      showValidationError('Doppelte Tabelle', `Die Tabelle "${joinBlock.selectedTable}" wird bereits in einem FROM-Block oder einem anderen JOIN-Block verwendet.`);
+      return false;
+    }
+    if (!joinBlock.columnTable1) {
+      toast.dismiss();
+      showValidationError('Fehlende Spalte', 'Bitte wähle die erste Spalte für die Verknüpfung im JOIN-Block aus.');
+      return false;
+    }
+    if (!joinBlock.columnTable2) {
+      toast.dismiss();
+      showValidationError('Fehlende Spalte', 'Bitte wähle die zweite Spalte für die Verknüpfung im JOIN-Block aus.');
+      return false;
+    }
+    selectedTables.push(joinBlock.selectedTable);
   }
 
   // ORDER BY-Blöcke prüfen
