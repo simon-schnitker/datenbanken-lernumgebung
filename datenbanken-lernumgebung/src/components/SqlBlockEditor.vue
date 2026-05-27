@@ -1,6 +1,6 @@
 <template>
   <div class="flex h-full overflow-hidden bg-slate-50">
-    <div class="w-1/4 bg-slate-50 flex flex-col h-full">      
+    <div class="w-[300px] bg-slate-50 flex flex-col h-full">      
       <draggable 
         v-model="paletteBlocks" 
         :group="{ name: 'sql-blocks', pull: 'clone', put: false }"
@@ -24,7 +24,7 @@
               <HoverCardTrigger as-child>
                 <button 
                   type="button"
-                  class="text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded-full hover:bg-black/5 flex items-center justify-center shrink-0"
+                  class="text-slate-900 transition-colors p-0.5 rounded-full hover:bg-black/8 flex items-center justify-center shrink-0"
                   @click.stop
                   @mousedown.stop
                 >
@@ -48,7 +48,7 @@
       </draggable>
     </div>
 
-    <div class="w-3/4  flex flex-col h-full overflow-hidden">
+    <div class="w-full flex flex-col h-full overflow-hidden">
       <div class="flex-1 overflow-y-auto relative bg-white rounded-bl-2xl">
         <div v-if="canvasBlocks.length === 0" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
           <div class="bg-slate-100 p-4 rounded-full mb-3">
@@ -316,7 +316,7 @@
     </div>
 
     <!-- Abfrageergebnisse Drawer -->
-    <QueryResults :results="queryResult" />
+    <QueryResults :results="queryResult" :sql="generatedSql" />
   </div>
 </template>
 

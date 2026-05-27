@@ -148,7 +148,7 @@ const getRandomGradient = () => {
     'from-fuchsia-500 to-purple-500'
   ]
 
-  let randomIndex = Math.floor(Math.random() * gradients.length)
+  const randomIndex = Math.floor(Math.random() * gradients.length)
   return gradients[randomIndex]
 }
 

@@ -3,18 +3,26 @@
     <DrawerContent class="bg-white">
       <div class="mx-auto w-full max-w-6xl flex flex-col h-full min-h-0">
         <!-- Header -->
-        <DrawerHeader class="border-b border-slate-100 pb-4 px-6 flex-shrink-0">
-          <div class="flex items-center justify-between">
-            <div>
-              <DrawerTitle class="text-xl font-bold">Ergebnisse</DrawerTitle>
+        <DrawerHeader class="border-b border-slate-200 pb-6 px-6 flex-shrink-0">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-grow min-w-0">
+              <DrawerTitle class="text-xl font-bold">Ergebnissmenge</DrawerTitle>
               <DrawerDescription class="text-sm text-slate-500 mt-1">
                 <span v-if="results && results.length === 1">1 Zeile abgerufen</span>
                 <span v-else>{{ results ? results.length : 0 }} Zeilen abgerufen</span>
               </DrawerDescription>
+              <div class="mt-4 flex items-start gap-5 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 max-w-5xl overflow-hidden w-fit">
+                <span class="text-sm mt-0.5 text-emerald-400 font-bold font-mono shrink-0 select-none">
+                  <CodeXml class="w-4 h-4" />
+                </span>
+                <code class="text-sm font-mono text-emerald-900 tracking-wide whitespace-pre-wrap break-all pr-1 select-all">
+                  {{ sql }}
+                </code>
+              </div>
             </div>
             <!-- Close Button -->
             <DrawerClose as-child>
-              <Button variant="outline" size="icon-sm" title="Schließen">
+              <Button variant="outline" size="icon-sm" title="Schließen" class="shrink-0">
                 <X />
               </Button>
             </DrawerClose>
@@ -31,7 +39,7 @@
                     <th
                       v-for="col in columns"
                       :key="col"
-                      class="px-4 py-3 font-semibold bg-slate-100 border-b border-slate-200 sticky top-0"
+                      class="px-4 py-3 font-semibold bg-slate-200 border-b border-slate-200 sticky top-0"
                     >
                       {{ col }}
                     </th>
@@ -41,7 +49,7 @@
                   <tr
                     v-for="(row, rowIndex) in results"
                     :key="rowIndex"
-                    class="hover:bg-slate-50 transition-colors"
+                    class="hover:bg-slate-100 transition-colors"
                   >
                     <td
                       v-for="col in columns"
@@ -55,12 +63,12 @@
               </table>
             </div>
           </div>
-          <div v-else class="flex flex-col items-center justify-center h-full text-slate-500 py-12">
+          <div v-else class="flex flex-col items-center justify-center h-full py-12">
             <div class="bg-slate-100 p-4 rounded-full mb-3 flex items-center justify-center">
-              <PackageOpen class="w-8 h-8 text-slate-500" />
+              <PackageOpen class="w-8 h-8 text-slate-700" />
             </div>
-            <p class="text-base font-medium">Keine Ergebnisse vorhanden</p>
-            <p class="text-sm text-slate-400">Deine SQL-Abfrage ist syntaktisch korrekt! Die Datenbank hat den Befehl verstanden, aber es gibt in den Tabellen einfach keine Daten, die genau auf deine Anfrage passen.</p>
+            <p class="text-base font-medium text-slate-800">Keine Ergebnisse vorhanden</p>
+            <p class="text-sm text-slate-500 max-w-2xl text-center mt-1">Deine SQL-Abfrage ist syntaktisch korrekt! Die Datenbank hat den Befehl verstanden, aber es gibt in den Tabellen einfach keine Daten, die genau auf deine Anfrage passen.</p>
           </div>
         </div>
       </div>
@@ -79,13 +87,17 @@ import {
   DrawerDescription,
   DrawerClose,
 } from './ui/drawer'
-import { X, PackageOpen } from 'lucide-vue-next'
+import { X, PackageOpen, CodeXml } from 'lucide-vue-next'
 
 // Empfangen der Daten vom Editor (Eltern-Element)
 const props = defineProps({
   results: {
     type: Array,
     default: () => null,
+  },
+  sql: {
+    type: String,
+    default: '',
   },
 })
 
