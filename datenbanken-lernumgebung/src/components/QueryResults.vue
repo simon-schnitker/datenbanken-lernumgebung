@@ -56,7 +56,7 @@
                       :key="col + rowIndex"
                       class="px-4 py-3 align-middle font-mono text-xs text-slate-900"
                     >
-                      {{ row[col] !== null && row[col] !== undefined ? row[col] : 'NULL' }}
+                      {{ formatValue(row[col]) }}
                     </td>
                   </tr>
                 </tbody>
@@ -123,4 +123,28 @@ const columns = computed(() => {
   }
   return []
 })
+
+// Formatierungsfunktion für die Zellenwerte.
+const formatValue = (value) => {
+  if (value === null || value === undefined) return 'NULL'
+  
+    // Prüfen, ob der Text ein Timestamp ist
+    // Regex für ISO 8601 oder Standard-Timestamp Formate (YYYY-MM-DD HH:mm...)
+    const isoDateRegex = /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})/
+    if (isoDateRegex.test(value)) {
+      const date = new Date(value)
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        })
+      }
+    }
+  
+  return value
+}
 </script>
