@@ -4,6 +4,8 @@ import { supabaseClient } from '@/lib/supabase'
 import Button from '@/components/ui/button/Button.vue'
 import { ArrowLeft, Loader2, UserCheck, UserPlus } from 'lucide-vue-next'
 
+import { useOnboardingStore } from '@/stores/onboardingStore'
+
 const props = defineProps({
   profileUserId: { type: [String, Number], required: true },
   showBackButton: { type: Boolean, default: false }
@@ -21,6 +23,7 @@ const stats = ref({
 const isFollowing = ref(false)
 const isLoading = ref(true)
 const isTogglingFollow = ref(false)
+const onboardingStore = useOnboardingStore()
 
 const loadProfileData = async () => {
   isLoading.value = true
@@ -95,6 +98,9 @@ const toggleFollow = async () => {
   stats.value.followers = isFollowing.value 
     ? stats.value.followers + 1 
     : Math.max(0, stats.value.followers - 1)
+  
+  // Im Onboarding-Store optimistisch tracken
+  onboardingStore.trackFollow(isFollowing.value)
 
   try {
     if (originalIsFollowing) {
@@ -117,6 +123,9 @@ const toggleFollow = async () => {
 
       if (error) throw error
     }
+    
+    // Nach erfolgreichem Datenbank-Write synchronisieren
+    await onboardingStore.checkProgress(currentUserId.value)
   } catch (err) {
     console.error('Error toggling follow:', err)
     // Rollback bei Fehler
@@ -124,6 +133,7 @@ const toggleFollow = async () => {
     stats.value.followers = originalIsFollowing 
       ? stats.value.followers + 1 
       : Math.max(0, stats.value.followers - 1)
+    onboardingStore.trackFollow(originalIsFollowing) // Rollback im Store
   } finally {
     isTogglingFollow.value = false
   }

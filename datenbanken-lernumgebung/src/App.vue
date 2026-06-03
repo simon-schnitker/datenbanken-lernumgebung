@@ -9,6 +9,7 @@ import LearningDashboard from '@/views/LearningDashboard.vue'
 import PhoneApp from '@/views/PhoneApp.vue'
 import 'vue-sonner/style.css'
 import { Toaster } from '@/components/ui/sonner'
+import { DatabaseSearch } from 'lucide-vue-next'
 </script>
 
 <template>
@@ -17,16 +18,19 @@ import { Toaster } from '@/components/ui/sonner'
       <Tabs default-value="dashboard" class="flex-1 flex flex-col min-h-0 gap-0">
         <!-- Titelleiste -->
         <header class="card p-4 mb-2 flex justify-between items-center shrink-0">
-          <div>
-            <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
-            <p class="text-sm text-slate-500 font-medium mt-1">von [Autor]</p>
+          <div class="flex items-center gap-4">
+            <DatabaseSearch class="w-8 h-8 text-indigo-600" />
+            <div>
+              <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
+              <p class="text-sm text-slate-400 font-medium">2026 Simon Schnitker</p>
+            </div>
           </div>
           <TabsList class="shrink-0">
-            <TabsTrigger value="dashboard">
-              Lernumgebung
-            </TabsTrigger>
             <TabsTrigger value="phone">
               Smartphone-App
+            </TabsTrigger>
+            <TabsTrigger value="dashboard">
+              Blick hinter die Kulissen
             </TabsTrigger>
           </TabsList>
         </header>

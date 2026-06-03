@@ -176,10 +176,10 @@ const isAtAbsoluteStart = computed(() => {
               <!-- Aufgabentext -->
               <div class="flex-1 overflow-y-auto pr-1 space-y-4">
                 <div>
-                  <h3 class="font-bold text-slate-800 text-base mb-1.5 flex items-center gap-1.5">
+                  <h3 class="font-bold text-slate-800 text-lg mb-1.5 flex items-center gap-1.5">
                     {{ task.title }}
                   </h3>
-                  <p class="text-sm text-slate-600 leading-relaxed font-medium text-justify whitespace-pre-line">
+                  <p class="text-base text-slate-900 leading-relaxed text-justify whitespace-pre-line">
                     {{ task.description }}
                   </p>
                 </div>

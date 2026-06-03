@@ -5,10 +5,13 @@ import { Heart, MessageCircle, RotateCw, Loader2, MessageSquareText, Plus } from
 import Button from '@/components/ui/button/Button.vue'
 import { Input } from '@/components/ui/input'
 
+import { useOnboardingStore } from '@/stores/onboardingStore'
+
 const posts = ref([])
 const isLoading = ref(false)
 const errorMessage = ref('')
 const currentUserId = ref(null)
+const onboardingStore = useOnboardingStore()
 
 // Lädt die Beiträge aus der Datenbank (Maximal 20).
 const loadPosts = async () => {
@@ -80,6 +83,9 @@ const toggleLike = async (post) => {
   // Optimistisches UI-Update
   post.hasLiked = !post.hasLiked
   post.likesCount = post.hasLiked ? post.likesCount + 1 : Math.max(0, post.likesCount - 1)
+  
+  // Onboarding Store lokal benachrichtigen
+  onboardingStore.trackLike(post.hasLiked)
 
   try {
     if (originalHasLiked) {
@@ -102,11 +108,15 @@ const toggleLike = async (post) => {
 
       if (error) throw error
     }
+    
+    // Nach erfolgreichem Datenbank-Write synchronisieren
+    await onboardingStore.checkProgress(currentUserId.value)
   } catch (err) {
     console.error('Error toggling like:', err)
     // Rollback bei Fehler
     post.hasLiked = originalHasLiked
     post.likesCount = originalLikesCount
+    onboardingStore.trackLike(originalHasLiked) // Zurücksetzen im Onboarding Store
   }
 }
 
