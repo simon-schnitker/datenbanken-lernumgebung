@@ -338,14 +338,19 @@ import { supabaseClient } from '../lib/supabase';
 import QueryResults from './QueryResults.vue';
 import { Spinner } from './ui/spinner';
 import { toast } from 'vue-sonner';
+import { useLearningStore } from '../stores/learningStore';
+
 
 const emit = defineEmits(['switch-mode']);
+
+const learningStore = useLearningStore();
 
 const queryResult = ref(null);
 const queryError = ref(null);
 const isLoading = ref(false);
 
 const tableNames = Object.keys(schema);
+
 
 // Wird aufgerufen, wenn sich die Selektion im Select-Element ändert.
 const handleSelectionChange = (element, newSelection) => { 
@@ -365,7 +370,6 @@ const handleSelectionChange = (element, newSelection) => {
 };
 
 const getCalendarValue = (val) => {
-  if (!val) return today(getLocalTimeZone());
   try {
     return parseDate(val);
   } catch {
@@ -423,7 +427,11 @@ const paletteBlocks = ref([
   new LimitBlock(),
 ]);
 
-const canvasBlocks = ref([]);
+const canvasBlocks = computed({
+  get: () => learningStore.canvasBlocks,
+  set: (val) => { learningStore.canvasBlocks = val; }
+});
+
 
 
 const availableColumns = computed(() => {
@@ -494,8 +502,9 @@ const cloneBlock = (blockTemplate) => {
 
 // Entfernt einen Block von der Fläche basierend auf seinem Index.
 const removeBlock = (index) => {
-  canvasBlocks.value.splice(index, 1);
+  learningStore.canvasBlocks.splice(index, 1);
 };
+
 
 // Generiert den SQL-String basierend auf den Blöcken, die sich aktuell auf der Fläche befinden. Jeder Block hat eine toString()-Methode, die seine SQL-Repräsentation zurückgibt.
 const generatedSql = computed(() => {
@@ -696,6 +705,8 @@ const runQuery = async () => {
     });
     if (error) throw error;
     queryResult.value = data;
+    // Prüfen, ob die Abfrage die Lösung für die aktuelle Aufgabe ist
+    learningStore.checkAnswer(generatedSql.value);
   } catch (error) {
     queryError.value = error;
     console.error(error);

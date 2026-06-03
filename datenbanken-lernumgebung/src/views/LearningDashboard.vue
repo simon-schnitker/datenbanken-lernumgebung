@@ -7,6 +7,8 @@ import DatabaseModel from '@/components/DatabaseModel.vue'
 import SqlBlockEditor from '@/components/SqlBlockEditor.vue'
 import SqlTextEditor from '@/components/SqlTextEditor.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
+import LearningTasks from '@/components/LearningTasks.vue'
+
 
 const editorMode = ref('blocks') // 'blocks' oder 'text'
 
@@ -45,9 +47,8 @@ const editorToggleOptions = [
 
     <!-- Rechte Seite: Aufgaben -->
     <pane size="30" min-size="20" max-size="40">
-      <div class="card h-full w-full p-6 flex flex-col items-center justify-center text-center">
-        <h2 class="font-bold text-xl text-slate-700 mb-2">Lernaufgaben</h2>
-        <p class="text-slate-500">Hier kommen später die Aufgabenstellungen hin.</p>
+      <div class="card h-full w-full">
+        <LearningTasks />
       </div>
     </pane>
   </splitpanes>

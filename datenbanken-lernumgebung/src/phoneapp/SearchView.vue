@@ -64,7 +64,8 @@ watch(searchQuery, (newVal) => {
 // Gibt die erste Initiale eines Namens zurück.
 const getFirstInitial = (name: string) => {
   if (!name) return '?'
-  return name.trim()[0].toUpperCase()
+  const trimmed = name.trim()
+  return trimmed.length > 0 ? trimmed.charAt(0).toUpperCase() : '?'
 }
 
 // Gibt einen zufälligen Farbverlauf zurück.
