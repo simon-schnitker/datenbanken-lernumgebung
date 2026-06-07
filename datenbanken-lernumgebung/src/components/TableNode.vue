@@ -2,7 +2,7 @@
   <div class="bg-white rounded-2xl shadow-xl min-w-[220px] overflow-hidden">
     <!-- Header der Tabelle -->
     <div 
-    class="text-white font-bold px-4 py-2 text-center text-sm uppercase"
+    class="text-white font-bold px-4 py-2 text-center text-[15px] uppercase"
     :class="data.headerColor">
       {{ data.tableName }}
     </div>
@@ -20,7 +20,7 @@
         
         <!-- Schlüssel-Symbole -->
         <div class="w-6 flex justify-center items-center gap-0.5">
-          <KeyRound v-if="col.isPrimary" class="w-3.5 h-3.5 text-amber-600" title="Primärschlüssel" />
+          <KeyRound v-if="col.isPrimary" class="w-3.5 h-3.5 text-amber-600 fill-yellow-300" title="Primärschlüssel" />
           <KeyRound v-if="col.isForeign" class="w-3.5 h-3.5 text-slate-500" title="Fremdschlüssel" />
         </div>
 

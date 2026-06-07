@@ -11,12 +11,12 @@
       >
         <template #item="{ element }">
           <div 
-            class="py-2 px-3 rounded-md cursor-grab font-medium border border-l-4 transition-transform hover:translate-x-2 duration-250 ease-in-out flex items-center justify-between gap-2.5 text-sm"
+            class="py-2.5 px-3 rounded-md cursor-grab font-medium border border-l-4 transition-transform hover:translate-x-2 duration-250 ease-in-out flex items-center justify-between gap-2.5 text-sm"
             :class="element.color"
           >
-            <div class="flex items-center gap-2.5">
-              <component :is="element.icon" class="w-4 h-4" />
-              <span class="uppercase">{{ element.text }}</span>
+            <div class="flex items-center gap-3.5">
+              <component :is="element.icon" class="w-5 h-5" />
+              <span class="uppercase font-semibold">{{ element.text }}</span>
             </div>
             
             <!-- Ein Hilfe-Icon für weitere Informationen über den Block -->
@@ -224,7 +224,9 @@
                       variant="outline"
                       title="Sortierreihenfolge ändern">
                       <ArrowDownAZ v-if="element.isAsc"></ArrowDownAZ>
+                      <p class="text-sm font-medium" v-if="element.isAsc">ASC</p>
                       <ArrowDownZA v-if="!element.isAsc"></ArrowDownZA>
+                      <p v-if="!element.isAsc">DESC</p>
                     </Button>
                   </div>
                 </template>

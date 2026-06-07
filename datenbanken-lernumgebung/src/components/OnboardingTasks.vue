@@ -8,7 +8,8 @@ import {
   MessageSquare, 
   Users,
   Compass,
-  Trophy
+  Trophy,
+  Footprints
 } from 'lucide-vue-next'
 
 const onboardingStore = useOnboardingStore()
@@ -18,14 +19,14 @@ const onboardingStore = useOnboardingStore()
   <div class="h-full w-full flex flex-col bg-white rounded-2xl border border-slate-300 overflow-hidden">
     <!-- Header -->
     <header class="p-5 border-b border-slate-100 bg-slate-50/50 shrink-0">
-      <div class="flex items-center gap-2 mb-2">
+      <div class="flex items-center gap-2 mb-3">
         <div class="p-1.5 bg-indigo-50 rounded-lg text-indigo-650">
-          <Sparkles class="w-5 h-5" />
+          <Footprints class="w-5 h-5" />
         </div>
         <h2 class="font-bold text-lg text-slate-800">Erste Schritte</h2>
       </div>
-      <p class="text-xs text-slate-800 leading-relaxed font-medium">
-        Willkommen in der Lernumgebung für Datenbanken! Links findest du ein Smartphone, indem eine Social Media-App simuliert wird. Mit dieser können du und deine Klassenkameraden gemeinsam Beiträge erstellen, diese liken sowie kommentieren. Erledige im ersten Schritt die untenstehenden 5 Einstiegsaufgaben.
+      <p class="text-sm text-slate-800 leading-relaxed">
+        Willkommen in der Lernumgebung für Datenbanken! Links findest du ein Smartphone, indem eine Social Media-App simuliert wird. Mit dieser können du und deine Klassenkameraden gemeinsam Beiträge posten, diese liken und kommentieren. Lerne zu Beginn die App kennen und erledige die 5 untenstehenden Einstiegsaufgaben.
       </p>
     </header>
 
@@ -56,17 +57,17 @@ const onboardingStore = useOnboardingStore()
       >
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <UserPlus class="w-4 h-4 text-slate-400 shrink-0" :class="{ 'text-emerald-650': onboardingStore.isAccountCreated }" />
+            <UserPlus class="w-4 h-4 text-black shrink-0" :class="{ 'text-emerald-650': onboardingStore.isAccountCreated }" />
             <h4 
-              class="font-bold text-xs text-slate-700" 
-              :class="{ 'line-through text-slate-400 font-medium': onboardingStore.isAccountCreated }"
+              class="font-bold text-xs text-black" 
+              :class="{ 'line-through': onboardingStore.isAccountCreated }"
             >
               Registrierung
             </h4>
           </div>
           <p 
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
-            :class="{ 'line-through text-slate-400': onboardingStore.isAccountCreated }"
+            :class="{ 'line-through text-slate-500': onboardingStore.isAccountCreated }"
           >
             Erstelle dir einen Account in der App.
           </p>
@@ -83,10 +84,10 @@ const onboardingStore = useOnboardingStore()
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
-              <Heart class="w-4 h-4 text-slate-400 shrink-0" :class="{ 'text-emerald-650 fill-emerald-100': onboardingStore.isLikesCompleted }" />
+              <Heart class="w-4 h-4 text-black shrink-0" :class="{ 'text-emerald-650 fill-emerald-100': onboardingStore.isLikesCompleted }" />
               <h4 
-                class="font-bold text-xs text-slate-700" 
-                :class="{ 'line-through text-slate-400 font-medium': onboardingStore.isLikesCompleted }"
+                class="font-bold text-xs text-black" 
+                :class="{ 'line-through': onboardingStore.isLikesCompleted }"
               >
                 Beiträge liken
               </h4>
@@ -102,7 +103,7 @@ const onboardingStore = useOnboardingStore()
           </div>
           <p 
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
-            :class="{ 'line-through text-slate-400': onboardingStore.isLikesCompleted }"
+            :class="{ 'line-through text-slate-500': onboardingStore.isLikesCompleted }"
           >
             Like mindestens 3 Beiträge.
           </p>
@@ -118,17 +119,17 @@ const onboardingStore = useOnboardingStore()
       >
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <PlusCircle class="w-4 h-4 text-slate-400 shrink-0" :class="{ 'text-emerald-650': onboardingStore.isPostCompleted }" />
+            <PlusCircle class="w-4 h-4 text-black shrink-0" :class="{ 'text-emerald-650': onboardingStore.isPostCompleted }" />
             <h4 
-              class="font-bold text-xs text-slate-700" 
-              :class="{ 'line-through text-slate-400 font-medium': onboardingStore.isPostCompleted }"
+              class="font-bold text-xs text-black" 
+              :class="{ 'line-through': onboardingStore.isPostCompleted }"
             >
               Eigener Beitrag
             </h4>
           </div>
           <p 
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
-            :class="{ 'line-through text-slate-400': onboardingStore.isPostCompleted }"
+            :class="{ 'line-through text-slate-500': onboardingStore.isPostCompleted }"
           >
             Poste einen eigenen Beitrag.
           </p>
@@ -144,17 +145,17 @@ const onboardingStore = useOnboardingStore()
       >
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <MessageSquare class="w-4 h-4 text-slate-400 shrink-0" :class="{ 'text-emerald-650': onboardingStore.isCommentCompleted }" />
+            <MessageSquare class="w-4 h-4 text-black shrink-0" :class="{ 'text-emerald-650': onboardingStore.isCommentCompleted }" />
             <h4 
-              class="font-bold text-xs text-slate-700" 
-              :class="{ 'line-through text-slate-400 font-medium': onboardingStore.isCommentCompleted }"
+              class="font-bold text-xs text-black" 
+              :class="{ 'line-through': onboardingStore.isCommentCompleted }"
             >
               Diskutieren
             </h4>
           </div>
           <p 
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
-            :class="{ 'line-through text-slate-400': onboardingStore.isCommentCompleted }"
+            :class="{ 'line-through text-slate-500': onboardingStore.isCommentCompleted }"
           >
             Schreibe mindestens einen Kommentar bei einem Beitrag einer anderen Person.
           </p>
@@ -171,10 +172,10 @@ const onboardingStore = useOnboardingStore()
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
-              <Users class="w-4 h-4 text-slate-400 shrink-0" :class="{ 'text-emerald-650': onboardingStore.isFollowsCompleted }" />
+              <Users class="w-4 h-4 text-black shrink-0" :class="{ 'text-emerald-650': onboardingStore.isFollowsCompleted }" />
               <h4 
-                class="font-bold text-xs text-slate-700" 
-                :class="{ 'line-through text-slate-400 font-medium': onboardingStore.isFollowsCompleted }"
+                class="font-bold text-xs text-black" 
+                :class="{ 'line-through': onboardingStore.isFollowsCompleted }"
               >
                 Personen folgen
               </h4>
@@ -190,7 +191,7 @@ const onboardingStore = useOnboardingStore()
           </div>
           <p 
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
-            :class="{ 'line-through text-slate-400': onboardingStore.isFollowsCompleted }"
+            :class="{ 'line-through text-slate-500': onboardingStore.isFollowsCompleted }"
           >
             Folge mindestens 2 Personen. Du gelangst zu anderen Profilen über die Suche oder indem du auf ihre Profilnamen klickst.
           </p>
@@ -202,19 +203,19 @@ const onboardingStore = useOnboardingStore()
     <footer 
       class="p-4 border-t flex items-start gap-2.5 shrink-0 text-xs select-none transition-all duration-300"
       :class="onboardingStore.completedTasksCount < 5 
-        ? 'bg-slate-50 border-slate-100 text-slate-500' 
-        : 'bg-emerald-100 border-emerald-200 text-emerald-900'"
+        ? 'bg-slate-50 border-t border-slate-200 text-slate-500' 
+        : 'bg-yellow-200 border-yellow-200 text-yellow-900'"
     >
       <template v-if="onboardingStore.completedTasksCount < 5">
         <Compass class="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
-        <span class="text-[10px] text-slate-400 font-medium leading-relaxed">
+        <span class="text-xs text-black font-medium leading-relaxed">
           Schließe alle Aufgaben ab, um die App vollständig kennenzulernen!
         </span>
       </template>
       <template v-else>
-        <Trophy class="w-4.5 h-4.5 text-emerald-700 mt-0.5 shrink-0 animate-bounce" />
-        <span class="text-emerald-950 font-bold leading-relaxed text-xs flex-1">
-          Du hast alle Aufgaben abgeschlossen! Klicke nun oben rechts auf den Tab <strong>Blick hinter die Kulissen</strong> und bearbeite die Lernaufgaben, um zu erfahren, wie Datenbanken aufgebaut sind und dessen Daten abgerufen werden können.
+        <Trophy class="w-5 h-5 text-yellow-600 mt-0.5 shrink-0 animate-bounce" />
+        <span class="text-black font-medium leading-relaxed text-sm flex-1">
+          Du hast alle Aufgaben abgeschlossen! Klicke nun oben rechts auf den Tab <strong>Blick hinter die Kulissen</strong> und bearbeite die Lernaufgaben.
         </span>
       </template>
     </footer>

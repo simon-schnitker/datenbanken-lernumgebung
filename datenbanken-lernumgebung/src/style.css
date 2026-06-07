@@ -1,8 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap');
 @import 'tailwindcss';
-
 @import "tw-animate-css";
+
+/* Alle Elemente, inklusive deren Vor- und Nachelemente ansprechen */
+*, *::before, *::after {
+  font-family: "Google Sans Flex", sans-serif;
+}
+
+/* Sicherstellen, dass auch Formularelemente die Schriftart erben */
+input, button, select, textarea {
+  font-family: inherit;
+}
 
 @custom-variant dark (&:is(.dark *));
 
