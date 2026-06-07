@@ -30,8 +30,8 @@ const performSearch = async (query: string) => {
   try {
     const { data, error } = await supabaseClient
       .from('nutzer')
-      .select('id, name, nutzername')
-      .or(`name.ilike.%${trimmed}%,nutzername.ilike.%${trimmed}%`)
+      .select('id, name')
+      .ilike('name', `%${trimmed}%`)
       .order('name', { ascending: true })
 
     if (error) throw error
@@ -101,7 +101,7 @@ const getRandomGradient = () => {
         <Input
           v-model="searchQuery"
           type="text"
-          placeholder="Name oder Username eingeben"
+          placeholder="Name eingeben"
           class="pl-9 bg-slate-50 border-slate-200 focus:bg-white transition-all text-sm h-10 rounded-xl"
         />
       </div>
@@ -136,14 +136,11 @@ const getRandomGradient = () => {
             {{ getFirstInitial(user.name) }}
           </div>
 
-          <!-- Name & Nutzername -->
+          <!-- Name -->
           <div class="flex-1 min-w-0">
             <h4 class="font-semibold text-slate-800 text-sm truncate">
               {{ user.name || 'Unbekannt' }}
             </h4>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5">
-              @{{ user.nutzername }}
-            </p>
           </div>
         </div>
       </div>
@@ -155,7 +152,7 @@ const getRandomGradient = () => {
         </div>
         <h3 class="font-semibold text-slate-700 text-sm">Suche starten</h3>
         <p class="text-xs text-slate-400 mt-1 max-w-[200px]">
-          Tippe einen Namen oder Username ein, um zu suchen.
+          Tippe einen Namen ein, um zu suchen.
         </p>
       </div>
 

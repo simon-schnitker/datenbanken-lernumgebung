@@ -27,8 +27,7 @@ const loadPosts = async () => {
         erstellt_am,
         nutzer:nutzer_id (
           id,
-          name,
-          nutzername
+          name
         ),
         likes (count),
         kommentare (count)
@@ -251,13 +250,7 @@ const formatDate = (dateStr) => {
               </span>
             </div>
 
-            <!-- Username -->
-            <div 
-              @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
-              class="text-[11px] text-slate-400 hover:underline cursor-pointer inline-block"
-            >
-              @{{ post.nutzer?.nutzername || 'unbekannt' }}
-            </div>
+
 
             <!-- Beitrags-Text -->
             <p class="text-xs text-slate-600 mt-2.5 break-words break-all whitespace-pre-wrap">

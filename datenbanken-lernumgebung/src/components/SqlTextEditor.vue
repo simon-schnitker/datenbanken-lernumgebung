@@ -42,7 +42,7 @@ import { Blocks } from 'lucide-vue-next'
 const emit = defineEmits(['switch-mode'])
 
 const shema = {
-  Nutzer: ['id', 'nutzername', 'name', 'passwort', 'registriert_am', 'bio', 'ist_admin'],
+  Nutzer: ['id', 'name', 'passwort', 'registriert_am', 'bio', 'ist_admin'],
   Beiträge: ['id', 'nutzer_id', 'inhtalt', 'erstellt_am'],
   Kommentare: ['id', 'nutzer_id', 'beitrag_id', 'erstellt_am', 'inhalt'],
   Likes: ['id', 'nutzer_id', 'beitrag_id'],

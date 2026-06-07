@@ -10,16 +10,23 @@ import Textarea from '@/components/ui/textarea/Textarea.vue'
 const emit = defineEmits(['profile-created'])
 
 const name = ref('')
-const username = ref('')
 const password = ref('')
 const bio = ref('')
 
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 
+// Hilfsfunktion zum Hashen des Passworts mit SHA-256
+const hashPassword = async (pw) => {
+  const msgBuffer = new TextEncoder().encode(pw)
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
 // Erstellt ein neues Nutzerprofil in der Datenbank und gibt die neue userId an den Parent zurück.
 const createProfile = async () => {
-  if (!name.value.trim() || !username.value.trim() || !password.value.trim()) {
+  if (!name.value.trim() || !password.value.trim()) {
     errorMessage.value = 'Bitte fülle alle Pflichtfelder aus.'
     return
   }
@@ -28,12 +35,13 @@ const createProfile = async () => {
   errorMessage.value = ''
 
   try {
+    const hashedPassword = await hashPassword(password.value)
+    
     const { data, error } = await supabaseClient
       .from('nutzer')
       .insert({
         name: name.value.trim(),
-        nutzername: username.value.trim(),
-        passwort: password.value,
+        passwort: hashedPassword,
         bio: bio.value.trim()
       })
       .select()
@@ -64,7 +72,7 @@ const createProfile = async () => {
         <UserPlus class="w-5.5 h-5.5 text-slate-900" />
         Profil erstellen
       </h2>
-      <p class="text-xs text-slate-500 mt-1">Erstelle deinen Account, um der Community beizutreten.</p>
+      <p class="text-xs text-slate-500 mt-1">Erstelle dein Profil, um der Community beizutreten.</p>
     </div>
 
     <!-- Formular-Bereich -->
@@ -88,18 +96,6 @@ const createProfile = async () => {
           class="bg-white border-slate-200 focus:bg-white text-sm h-10 rounded-xl w-full"
         />
         <span class="text-[10px] text-slate-400">Dein Name, wie er auf Beiträgen angezeigt wird.</span>
-      </div>
-
-      <!-- Nutzername Feld -->
-      <div class="flex flex-col gap-1.5 w-full">
-        <label class="text-xs font-bold text-slate-700">Nutzername *</label>
-        <Input 
-          v-model="username"
-          type="text"
-          placeholder="z.B. max_mustermann"
-          class="bg-white border-slate-200 focus:bg-white text-sm h-10 rounded-xl w-full"
-        />
-        <span class="text-[10px] text-slate-400">Dein einzigartiger Benutzername (ohne Leerzeichen).</span>
       </div>
 
       <!-- Passwort Feld -->
@@ -129,7 +125,7 @@ const createProfile = async () => {
     <div class="p-4 bg-white border-t border-slate-100 flex justify-end shrink-0">
       <Button 
         @click="createProfile"
-        :disabled="isSubmitting || !name.trim() || !username.trim() || !password.trim()"
+        :disabled="isSubmitting || !name.trim() || !password.trim()"
         class="rounded-xl font-bold px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
       >
         <Spinner v-if="isSubmitting" class="w-3.5 h-3.5" />

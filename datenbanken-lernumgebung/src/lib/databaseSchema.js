@@ -8,7 +8,6 @@ export class Column {
 export const schema = {
     Nutzer: [
         new Column('id', 'integer'),
-        new Column('nutzername', 'varchar'),
         new Column('name', 'varchar'),
         new Column('passwort', 'varchar'),
         new Column('registriert_am', 'timestamp'),

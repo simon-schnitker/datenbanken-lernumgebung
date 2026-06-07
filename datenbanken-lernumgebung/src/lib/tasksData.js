@@ -108,7 +108,7 @@ export const getTaskPackages = () => [
       taskDescription: 'Füge einen <b>FROM-Block</b> hinzu und wähle die Tabelle <b>Beiträge</b> aus.\nErgänze einen <b>WHERE-Block</b>, um nur die Beiträge zu sehen, die <b>heute</b> erstellt wurden.',
       steps: [],
       initialBlocks: [createSelectAllBlock()],
-      solutionSql: "SELECT Nutzer.name, Nutzer.bio FROM Nutzer WHERE Nutzer.nutzername = 'max_mustermann';",
+      solutionSql: "SELECT Nutzer.name, Nutzer.bio FROM Nutzer WHERE Nutzer.name = 'Max';",
       isDone: false,
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.WHERE]
     }),
@@ -231,7 +231,7 @@ export const getTaskPackages = () => [
       taskDescription: 'Verbinde die Tabellen <b>Nutzer</b> und <b>Kommentare</b> mittels JOIN. Zeige nur die Spalten <b>name</b> und <b>inhalt</b> an und filtere die Daten, sodass nur die Kommentare von dem Nutzer <b>Felix</b> angezeigt werden.',
       steps: [],
       initialBlocks: [],
-      solutionSql: "SELECT Beiträge.inhalt, Nutzer.name FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.nutzername = 'max_mustermann';",
+      solutionSql: "SELECT Beiträge.inhalt, Nutzer.name FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Max';",
       isDone: false,
       useBlock: []
     })

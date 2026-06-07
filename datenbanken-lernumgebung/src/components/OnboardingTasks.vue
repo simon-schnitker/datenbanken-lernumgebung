@@ -48,7 +48,7 @@ const onboardingStore = useOnboardingStore()
 
     <!-- Task List -->
     <div class="flex-1 overflow-y-auto p-5 space-y-4">
-      <!-- 1. Account erstellen -->
+      <!-- 1. Profil erstellen -->
       <div 
         class="flex gap-3.5 p-3.5 rounded-xl border transition-all duration-300 select-none items-start"
         :class="onboardingStore.isAccountCreated 
@@ -69,7 +69,7 @@ const onboardingStore = useOnboardingStore()
             class="text-[11px] text-slate-500 mt-1 leading-relaxed font-medium" 
             :class="{ 'line-through text-slate-500': onboardingStore.isAccountCreated }"
           >
-            Erstelle dir einen Account in der App.
+            Erstelle dir ein Profil in der App.
           </p>
         </div>
       </div>

@@ -20,7 +20,7 @@ const inspectedUserId = ref(null)
 const onboardingStore = useOnboardingStore()
 
 onMounted(async () => {
-  //localStorage.clear() // Zum Testen
+  localStorage.clear() // Zum Testen
   userId.value = localStorage.getItem('userId')
   if (userId.value) {
     await onboardingStore.checkProgress(parseInt(userId.value, 10))
@@ -63,8 +63,7 @@ const loadComments = async (postId) => {
         inhalt,
         erstellt_am,
         nutzer:nutzer_id (
-          name,
-          nutzername
+          name
         )
       `)
       .eq('beitrag_id', postId)
@@ -102,8 +101,7 @@ const submitComment = async () => {
         inhalt,
         erstellt_am,
         nutzer:nutzer_id (
-          name,
-          nutzername
+          name
         )
       `)
 
@@ -300,7 +298,7 @@ const formatDate = (dateStr) => {
               <div class="px-3 pb-3 border-b border-slate-100 flex justify-between items-center shrink-0">
                 <div>
                   <h3 class="font-bold text-slate-900 text-sm">Kommentare</h3>
-                  <p class="text-[10px] text-slate-550 mt-0.5">Zum Beitrag von @{{ activePost?.nutzer?.nutzername }}</p>
+                  <p class="text-[10px] text-slate-550 mt-0.5">Zum Beitrag von {{ activePost?.nutzer?.name }}</p>
                 </div>
                 <button 
                   @click="isCommentsOpen = false" 
@@ -334,7 +332,6 @@ const formatDate = (dateStr) => {
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-1.5">
                         <span class="font-bold text-xs text-slate-800 truncate">{{ comment.nutzer?.name || 'Unbekannt' }}</span>
-                        <span class="text-[9px] text-slate-400 truncate">@{{ comment.nutzer?.nutzername }}</span>
                         <span class="text-[8px] text-slate-350 ml-auto font-medium shrink-0">{{ formatDate(comment.erstellt_am) }}</span>
                       </div>
                       <p class="text-xs text-slate-650 mt-1 break-words">

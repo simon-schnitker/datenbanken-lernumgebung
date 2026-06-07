@@ -27,7 +27,7 @@ import { DatabaseSearch } from 'lucide-vue-next'
           </div>
           <TabsList class="shrink-0">
             <TabsTrigger value="phone">
-              Smartphone-App
+              Social Media-App
             </TabsTrigger>
             <TabsTrigger value="dashboard">
               Blick hinter die Kulissen

@@ -30,10 +30,10 @@ const loadProfileData = async () => {
   try {
     const profileId = parseInt(props.profileUserId, 10)
     
-    // Profil-Daten (Name, Username, Bio) laden
+    // Profil-Daten (Name, Bio) laden
     const { data: userData, error: userErr } = await supabaseClient
       .from('nutzer')
-      .select('name, nutzername, bio')
+      .select('name, bio')
       .eq('id', profileId)
       .single()
 
@@ -210,9 +210,6 @@ const getRandomGradient = () => {
           <h3 class="font-bold text-slate-900 text-base truncate leading-tight">
             {{ user?.name || 'Unbekannt' }}
           </h3>
-          <p class="text-xs text-slate-500 truncate mt-0.5">
-            @{{ user?.nutzername || 'unbekannt' }}
-          </p>
         </div>
       </div>
 

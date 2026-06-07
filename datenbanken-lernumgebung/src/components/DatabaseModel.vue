@@ -72,7 +72,6 @@ const nodes = ref([
       headerColor: 'bg-blue-500',
       columns: [
         { name: 'id', type: 'INT', isPrimary: true },
-        { name: 'nutzername', type: 'VARCHAR' },
         { name: 'name', type: 'VARCHAR' },
         { name: 'passwort', type: 'VARCHAR' },
         { name: 'registriert_am', type: 'TIMESTAMP' },
