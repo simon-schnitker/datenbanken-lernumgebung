@@ -55,7 +55,7 @@ export const getTaskPackages = () => [
       taskDescription: 'Passe nun den <b>SELECT-Block</b> so an, dass nur die Spalten <b>id</b>, <b>name</b> und <b>bio</b> aus der Tabelle <b>Nutzer</b> abgerufen werden.',
       steps: [],
       initialBlocks: [createSelectAllBlock(), createFromBlock('Nutzer')],
-      solutionSql: 'SELECT Nutzer.name, Nutzer.nutzername FROM Nutzer;',
+      solutionSql: 'SELECT Nutzer.id, Nutzer.name, Nutzer.bio FROM Nutzer;',
       isDone: false,
       useBlock: [BlockType.SELECT, BlockType.FROM]
     }),

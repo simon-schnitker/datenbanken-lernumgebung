@@ -135,19 +135,57 @@
                     <template v-if="element.selectedColumn">
                       <Select v-model="element.selectedOperator">
                         <SelectTrigger class="bg-white border-slate-200 min-w-[70px]">
-                          <SelectValue placeholder="Operator" />
+                          <span v-if="element.selectedOperator" class="text-sm">
+                            {{ element.selectedOperator }}
+                          </span>
+                          <SelectValue v-else placeholder="Operator" />
                         </SelectTrigger>
                         <SelectContent>
                           <template v-if="element.selectedColumn.type === 'integer' || element.selectedColumn.type === 'timestamp'">
-                            <SelectItem value="=">=</SelectItem>
-                            <SelectItem value="<">&lt;</SelectItem>
-                            <SelectItem value=">">&gt;</SelectItem>
-                            <SelectItem value="<=">&lt;=</SelectItem>
-                            <SelectItem value=">=">&gt;=</SelectItem>
+                            <SelectItem value="=">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>=</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(gleich)</span>
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="<">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>&lt;</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(kleiner)</span>
+                              </span>
+                            </SelectItem>
+                            <SelectItem value=">">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>&gt;</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(größer)</span>
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="<=">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>&lt;=</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(kleiner oder gleich)</span>
+                              </span>
+                            </SelectItem>
+                            <SelectItem value=">=">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>&gt;=</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(größer oder gleich)</span>
+                              </span>
+                            </SelectItem>
                           </template>
                           <template v-else-if="element.selectedColumn.type === 'varchar' || element.selectedColumn.type === 'text'">
-                            <SelectItem value="=">=</SelectItem>
-                            <SelectItem value="LIKE">LIKE</SelectItem>
+                            <SelectItem value="=">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>=</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(gleich)</span>
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="LIKE">
+                              <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                                <span>LIKE</span>
+                                <span class="text-[11px] text-slate-400 font-normal ml-1">(ähnlich)</span>
+                              </span>
+                            </SelectItem>
                           </template>
                         </SelectContent>
                       </Select>
@@ -253,32 +291,42 @@
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    <div class="flex flex-row gap-2 items-center">
+                    <div v-if="element.selectedTable" class="flex flex-row gap-2 items-center">
                       <span class="font-semibold text-[15px]">ON</span>
-                      <Select v-model="element.columnTable1">
+                      
+                      <!-- Spalten der selektierten Tabelle aus dem JOIN-Block -->
+                      <Select v-model="element.columnTable2">
                         <SelectTrigger class="bg-white border-slate-200">
-                          <SelectValue placeholder="Spalte wählen" />
+                          <span v-if="element.columnTable2" class="text-sm">
+                            {{ element.columnTable2 }}
+                          </span>
+                          <SelectValue v-else placeholder="Spalte wählen" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem v-if="availableColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu und wähle eine Tabelle.</SelectItem>
-                          <SelectGroup v-for="group in availableColumns" :key="group.table">
-                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
-                            <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
+                          <SelectGroup>
+                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ element.selectedTable }}</SelectLabel>
+                            <SelectItem v-for="column in getColumnsForTable(element.selectedTable)" :key="element.selectedTable + '.' + column.name" :value="element.selectedTable + '.' + column.name">
                               {{ column.name }}
                             </SelectItem>
                           </SelectGroup>
                         </SelectContent>
                       </Select>
+
                       <span class="font-semibold">=</span>
-                      <!-- Nur die Spalten der selektierten Tabelle aus dem Join block anzeigen -->
-                      <Select v-model="element.columnTable2">
+
+                      <!-- Spalten der Tabellen aus den FROM-Blöcken -->
+                      <Select v-model="element.columnTable1" :disabled="availableFromColumns.length === 0">
                         <SelectTrigger class="bg-white border-slate-200">
-                          <SelectValue placeholder="Spalte wählen" />
+                          <span v-if="element.columnTable1" class="text-sm">
+                            {{ element.columnTable1 }}
+                          </span>
+                          <SelectValue v-else :placeholder="availableFromColumns.length > 0 ? 'Spalte wählen' : 'Füge zuerst einen FROM-Block hinzu.'" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectGroup v-if="element.selectedTable">
-                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ element.selectedTable }}</SelectLabel>
-                            <SelectItem v-for="column in getColumnsForTable(element.selectedTable)" :key="element.selectedTable + '.' + column.name" :value="element.selectedTable + '.' + column.name">
+                          <SelectItem v-if="availableFromColumns.length === 0" value="none" disabled>Füge zuerst einen FROM-Block hinzu.</SelectItem>
+                          <SelectGroup v-for="group in availableFromColumns" :key="group.table">
+                            <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
+                            <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
                               {{ column.name }}
                             </SelectItem>
                           </SelectGroup>
@@ -451,6 +499,21 @@ const availableColumns = computed(() => {
   return groups;
 });
 
+const availableFromColumns = computed(() => {
+  const groups = [];
+  const fromBlocks = canvasBlocks.value.filter(block => block.type === BlockType.FROM);
+  fromBlocks.forEach(block => {
+    const tableName = block.selectedTable;
+    if (tableName && schema[tableName] && !groups.some(g => g.table === tableName)) {
+      groups.push({
+        table: tableName,
+        columns: schema[tableName]
+      });
+    }
+  });
+  return groups;
+});
+
 // Wenn sich die verfügbaren Spalten ändern (z.B. durch Hinzufügen/Ändern eines FROM-Blocks), überprüfen wir alle Blöcke auf der Fläche und entfernen ungültige Spaltenselektionen.
 watch(availableColumns, (newGroups) => {
   const validColumns = new Set();
@@ -511,8 +574,22 @@ const removeBlock = (index) => {
 // Generiert den SQL-String basierend auf den Blöcken, die sich aktuell auf der Fläche befinden. Jeder Block hat eine toString()-Methode, die seine SQL-Repräsentation zurückgibt.
 const generatedSql = computed(() => {
   if (canvasBlocks.value.length === 0) return '-- Ziehe Blöcke auf die Fläche --';
-  const sqlString = canvasBlocks.value.map(block => block.toString()).join('\n');
-  return sqlString + ';';
+  
+  let sqlString = canvasBlocks.value.map(block => block.toString()).join('\n');
+  sqlString = sqlString + ';';
+
+  // Wenn kein JOIN-Block vorhanden ist, entfernen wir die Tabellennamen-Präfixe (z.B. "Nutzer.")
+  const hasJoin = canvasBlocks.value.some(block => block.type === BlockType.JOIN);
+  if (!hasJoin) {
+    tableNames.forEach(tableName => {
+      const prefix = tableName + '.';
+      while (sqlString.includes(prefix)) {
+        sqlString = sqlString.replace(prefix, '');
+      }
+    });
+  }
+
+  return sqlString;
 });
 
 // Prüft, ob die Blöcke SELECT und FROM auf der Fläche vorhanden sind, da sie für eine gültige SQL-Abfrage zwingend notwendig sind.
@@ -652,6 +729,23 @@ const checkSelections = () => {
       showValidationError('Fehlende Spalte', 'Bitte wähle die zweite Spalte für die Verknüpfung im JOIN-Block aus.');
       return false;
     }
+
+    // Prüfen, ob die Spalten in der ON-Bedingung Primär- oder Fremdschlüssel sind
+    const isPkOrFk = (qualifiedName) => {
+      if (!qualifiedName) return false;
+      const colName = qualifiedName.split('.').pop();
+      return colName === 'id' || colName.endsWith('_id');
+    };
+
+    if (!isPkOrFk(joinBlock.columnTable1) || !isPkOrFk(joinBlock.columnTable2)) {
+      toast.dismiss();
+      showValidationError(
+        'Ungültige Verknüpfung',
+        'In einem JOIN-Block muss auf einer Seite eine Primärschlüsselspalte (id) und auf der anderen Seite eine Fremdschlüsselspalte (z.B. nutzer_id) ausgewählt werden.'
+      );
+      return false;
+    }
+
     selectedTables.push(joinBlock.selectedTable);
   }
 

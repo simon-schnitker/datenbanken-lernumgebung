@@ -22,7 +22,7 @@ import { DatabaseSearch } from 'lucide-vue-next'
             <DatabaseSearch class="w-8 h-8 text-indigo-600" />
             <div>
               <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
-              <p class="text-sm text-slate-400 font-medium">2026 Simon Schnitker</p>
+              <p class="text-sm text-slate-400 font-medium">© 2026 Simon Schnitker</p>
             </div>
           </div>
           <TabsList class="shrink-0">

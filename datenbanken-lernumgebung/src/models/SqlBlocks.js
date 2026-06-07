@@ -131,7 +131,7 @@ export class JoinBlock extends SqlBlock {
 
     toString() {
         if (!this.selectedTable) return 'JOIN';
-        return `JOIN ${this.selectedTable} ON ${this.columnTable1} = ${this.columnTable2}`;
+        return `JOIN ${this.selectedTable} ON ${this.columnTable2} = ${this.columnTable1}`;
     }
 }
 

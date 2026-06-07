@@ -25,7 +25,7 @@ function cloneBlockInstance(block) {
 // Hilfsfunktion zur Normalisierung von SQL-Strings für den robusten Abgleich
 export function normalizeSql(sql) {
   if (!sql) return '';
-  return sql
+  let normalized = sql
     .toLowerCase()
     .replace(/--.*$/gm, '')             // SQL-Kommentare entfernen
     .replace(/"/g, "'")                  // Doppelte in einfache Anführungszeichen umwandeln
@@ -34,6 +34,37 @@ export function normalizeSql(sql) {
     .replace(/;+$/, '')                 // Abschließende Semikolons entfernen
     .replace(/\s*([.,()=<>!+*/])\s*/g, '$1') // Spaces um Symbole und Operatoren entfernen
     .trim();
+
+  // Spalten im SELECT-Teil sortieren, um Reihenfolge-Unabhängigkeit beim Vergleich zu gewährleisten
+  if (normalized.startsWith('select ')) {
+    const fromIndex = normalized.indexOf('from ');
+    if (fromIndex !== -1) {
+      const selectPart = 'select ';
+      const columnsPart = normalized.substring(selectPart.length, fromIndex).trim();
+      const restPart = normalized.substring(fromIndex);
+      
+      const columns = columnsPart.split(',').map(c => c.trim()).sort();
+      normalized = selectPart + columns.join(',') + ' ' + restPart;
+    }
+  }
+
+  // ON-Bedingungen in JOIN-Klauseln normalisieren
+  normalized = normalized.replace(/join (\S+) on (\S+?)=(\S+)/g, (match, table, col1, col2) => {
+    const sorted = [col1, col2].sort();
+    return `join ${table} on ${sorted[0]}=${sorted[1]}`;
+  });
+
+  // Wenn kein JOIN in der Abfrage steht, entfernen wir alle Tabellennamen-Präfixe
+  if (!normalized.includes(' join ')) {
+    const tableNamesLower = ['nutzer.', 'beiträge.', 'kommentare.', 'likes.', 'follower.'];
+    tableNamesLower.forEach(prefix => {
+      while (normalized.includes(prefix)) {
+        normalized = normalized.replace(prefix, '');
+      }
+    });
+  }
+
+  return normalized;
 }
 
 // Pinia-Store für die Lernumgebung, der die Logik für die Verwaltung von Aufgaben, Paketen und der Arbeitsfläche enthält.

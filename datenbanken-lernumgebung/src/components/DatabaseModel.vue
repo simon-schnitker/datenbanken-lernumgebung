@@ -147,24 +147,24 @@ const createEdge = (id, sourceTable, sourceColumn, sourceSide, targetTable, targ
 
 // Erstellt die Kanten zwischen den Tabellen.
 const edges = ref([
-  // Follower -> Nutzer
+  // Follower -> Nutzer (Fremdschlüssel folger_id/gefolgter_id in Follower ist Source, Primärschlüssel id in Nutzer ist Target)
   createEdge('e-follower-nutzer1', 'follower', 'folger_id', 'right', 'nutzer', 'id', 'left'),
   createEdge('e-follower-nutzer2', 'follower', 'gefolgter_id', 'right', 'nutzer', 'id', 'left'),
   
-  // Nutzer -> Likes
-  createEdge('e-nutzer-likes', 'nutzer', 'id', 'right', 'likes', 'nutzer_id', 'left'),
+  // Likes -> Nutzer (Fremdschlüssel nutzer_id in Likes ist Source, Primärschlüssel id in Nutzer ist Target)
+  createEdge('e-nutzer-likes', 'likes', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
   
-  // Nutzer -> Beiträge
-  createEdge('e-nutzer-posts', 'nutzer', 'id', 'right', 'posts', 'nutzer_id', 'left'),
+  // Beiträge -> Nutzer (Fremdschlüssel nutzer_id in Beiträge ist Source, Primärschlüssel id in Nutzer ist Target)
+  createEdge('e-nutzer-posts', 'posts', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
   
-  // Nutzer -> Kommentare
-  createEdge('e-nutzer-kommentare', 'nutzer', 'id', 'right', 'kommentare', 'nutzer_id', 'left'),
+  // Kommentare -> Nutzer (Fremdschlüssel nutzer_id in Kommentare ist Source, Primärschlüssel id in Nutzer ist Target)
+  createEdge('e-nutzer-kommentare', 'kommentare', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
   
-  // Beiträge -> Likes
-  createEdge('e-posts-likes', 'posts', 'id', 'left', 'likes', 'beitrag_id', 'right'),
+  // Likes -> Beiträge (Fremdschlüssel beitrag_id in Likes ist Source, Primärschlüssel id in Beiträge ist Target)
+  createEdge('e-posts-likes', 'likes', 'beitrag_id', 'right', 'posts', 'id', 'left'),
 
-  // Beiträge -> Kommentare
-  createEdge('e-posts-kommentare', 'posts', 'id', 'left', 'kommentare', 'beitrag_id', 'right')
+  // Kommentare -> Beiträge (Fremdschlüssel beitrag_id in Kommentare ist Source, Primärschlüssel id in Beiträge ist Target)
+  createEdge('e-posts-kommentare', 'kommentare', 'beitrag_id', 'right', 'posts', 'id', 'left')
 ]);
 </script>
 
