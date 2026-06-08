@@ -11,11 +11,17 @@
                 <span v-if="results && results.length === 1">1 Zeile abgerufen</span>
                 <span v-else>{{ results ? results.length : 0 }} Zeilen abgerufen</span>
               </DrawerDescription>
-              <div class="mt-4 flex items-start gap-5 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 max-w-5xl overflow-hidden w-fit">
-                <span class="text-sm mt-0.5 text-emerald-400 font-bold font-mono shrink-0 select-none">
+              <div
+                class="mt-4 flex items-start gap-5 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 max-w-5xl overflow-hidden w-fit"
+              >
+                <span
+                  class="text-sm mt-0.5 text-emerald-400 font-bold font-mono shrink-0 select-none"
+                >
                   <CodeXml class="w-4 h-4" />
                 </span>
-                <code class="text-sm font-mono text-emerald-900 tracking-wide whitespace-pre-wrap break-all pr-1 select-all">
+                <code
+                  class="text-sm font-mono text-emerald-900 tracking-wide whitespace-pre-wrap break-all pr-1 select-all"
+                >
                   {{ sql }}
                 </code>
               </div>
@@ -31,7 +37,10 @@
 
         <!-- Content Area -->
         <div class="flex-1 overflow-y-auto p-6 min-h-0 bg-white">
-          <div v-if="results && results.length > 0" class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <div
+            v-if="results && results.length > 0"
+            class="border border-slate-200 rounded-xl overflow-hidden bg-white"
+          >
             <div class="overflow-x-auto w-full">
               <table class="w-full border-collapse text-left">
                 <thead class="bg-slate-50 border-b border-slate-200">
@@ -68,7 +77,10 @@
               <PackageOpen class="w-8 h-8 text-slate-700" />
             </div>
             <p class="text-base font-medium text-slate-800">Keine Ergebnisse vorhanden</p>
-            <p class="text-sm text-slate-500 max-w-2xl text-center mt-1">Deine SQL-Abfrage ist syntaktisch korrekt! Die Datenbank hat den Befehl verstanden, aber es gibt in den Tabellen einfach keine Daten, die genau auf deine Anfrage passen.</p>
+            <p class="text-sm text-slate-500 max-w-2xl text-center mt-1">
+              Deine SQL-Abfrage ist syntaktisch korrekt! Die Datenbank hat den Befehl verstanden,
+              aber es gibt in den Tabellen einfach keine Daten, die genau auf deine Anfrage passen.
+            </p>
           </div>
         </div>
       </div>
@@ -127,24 +139,24 @@ const columns = computed(() => {
 // Formatierungsfunktion für die Zellenwerte.
 const formatValue = (value) => {
   if (value === null || value === undefined) return 'NULL'
-  
-    // Prüfen, ob der Text ein Timestamp ist
-    // Regex für ISO 8601 oder Standard-Timestamp Formate (YYYY-MM-DD HH:mm...)
-    const isoDateRegex = /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})/
-    if (isoDateRegex.test(value)) {
-      const date = new Date(value)
-      if (!isNaN(date.getTime())) {
-        return date.toLocaleDateString('de-DE', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        })
-      }
+
+  // Prüfen, ob der Text ein Timestamp ist
+  // Regex für ISO 8601 oder Standard-Timestamp Formate (YYYY-MM-DD HH:mm...)
+  const isoDateRegex = /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})/
+  if (isoDateRegex.test(value)) {
+    const date = new Date(value)
+    if (!isNaN(date.getTime())) {
+      return date.toLocaleDateString('de-DE', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
     }
-  
+  }
+
   return value
 }
 </script>

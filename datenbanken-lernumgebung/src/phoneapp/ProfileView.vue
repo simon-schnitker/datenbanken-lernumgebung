@@ -8,7 +8,7 @@ import { useOnboardingStore } from '@/stores/onboardingStore'
 
 const props = defineProps({
   profileUserId: { type: [String, Number], required: true },
-  showBackButton: { type: Boolean, default: false }
+  showBackButton: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['back'])
@@ -18,7 +18,7 @@ const user = ref(null)
 const stats = ref({
   posts: 0,
   followers: 0,
-  following: 0
+  following: 0,
 })
 const isFollowing = ref(false)
 const isLoading = ref(true)
@@ -29,7 +29,7 @@ const loadProfileData = async () => {
   isLoading.value = true
   try {
     const profileId = parseInt(props.profileUserId, 10)
-    
+
     // Profil-Daten (Name, Bio) laden
     const { data: userData, error: userErr } = await supabaseClient
       .from('nutzer')
@@ -95,10 +95,10 @@ const toggleFollow = async () => {
 
   // Optimistisches UI-Update
   isFollowing.value = !isFollowing.value
-  stats.value.followers = isFollowing.value 
-    ? stats.value.followers + 1 
+  stats.value.followers = isFollowing.value
+    ? stats.value.followers + 1
     : Math.max(0, stats.value.followers - 1)
-  
+
   // Im Onboarding-Store optimistisch tracken
   onboardingStore.trackFollow(isFollowing.value)
 
@@ -114,24 +114,22 @@ const toggleFollow = async () => {
       if (error) throw error
     } else {
       // Folgen: Zeile einfügen
-      const { error } = await supabaseClient
-        .from('follower')
-        .insert({
-          folger_id: currentUserId.value,
-          gefolgter_id: profileId
-        })
+      const { error } = await supabaseClient.from('follower').insert({
+        folger_id: currentUserId.value,
+        gefolgter_id: profileId,
+      })
 
       if (error) throw error
     }
-    
+
     // Nach erfolgreichem Datenbank-Write synchronisieren
     await onboardingStore.checkProgress(currentUserId.value)
   } catch (err) {
     console.error('Error toggling follow:', err)
     // Rollback bei Fehler
     isFollowing.value = originalIsFollowing
-    stats.value.followers = originalIsFollowing 
-      ? stats.value.followers + 1 
+    stats.value.followers = originalIsFollowing
+      ? stats.value.followers + 1
       : Math.max(0, stats.value.followers - 1)
     onboardingStore.trackFollow(originalIsFollowing) // Rollback im Store
   } finally {
@@ -162,7 +160,7 @@ const getGradientByName = (name) => {
     'from-blue-500 to-cyan-500',
     'from-teal-500 to-emerald-500',
     'from-amber-500 to-orange-500',
-    'from-fuchsia-500 to-purple-500'
+    'from-fuchsia-500 to-purple-500',
   ]
   if (!name) return gradients[0]
   let hash = 0
@@ -178,7 +176,7 @@ const getGradientByName = (name) => {
   <div class="h-full w-full flex flex-col bg-slate-50 min-w-0 overflow-hidden relative">
     <!-- Header -->
     <div class="p-2 bg-white border-b border-slate-100 flex items-center gap-2 shrink-0">
-      <button 
+      <button
         v-if="showBackButton"
         @click="emit('back')"
         class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-600 active:scale-90 transition-all cursor-pointer"
@@ -198,12 +196,16 @@ const getGradientByName = (name) => {
     </div>
 
     <!-- Profil Details -->
-    <div v-else class="flex-1 overflow-y-auto p-3 flex flex-col items-center min-h-0 min-w-0 w-full">
-      
+    <div
+      v-else
+      class="flex-1 overflow-y-auto p-3 flex flex-col items-center min-h-0 min-w-0 w-full"
+    >
       <!-- Profil-Header-Karte -->
-      <div class="flex items-center gap-3 w-full bg-white p-3 rounded-2xl border border-slate-200 mb-3 shrink-0">
+      <div
+        class="flex items-center gap-3 w-full bg-white p-3 rounded-2xl border border-slate-200 mb-3 shrink-0"
+      >
         <!-- Avatar -->
-        <div 
+        <div
           class="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 bg-gradient-to-br"
           :class="getGradientByName(user?.name || '')"
         >
@@ -218,13 +220,13 @@ const getGradientByName = (name) => {
       </div>
 
       <!-- Folgen / Entfolgen Button (nur bei Fremdprofilen) -->
-      <div 
-        v-if="showBackButton && currentUserId !== parseInt(props.profileUserId)" 
+      <div
+        v-if="showBackButton && currentUserId !== parseInt(props.profileUserId)"
         class="w-full mb-3 shrink-0"
       >
         <!-- Bereits gefolgt (Entfolgen Button) -->
-        <Button 
-          v-if="isFollowing" 
+        <Button
+          v-if="isFollowing"
           @click="toggleFollow"
           :disabled="isTogglingFollow"
           variant="outline"
@@ -236,8 +238,8 @@ const getGradientByName = (name) => {
         </Button>
 
         <!-- Noch nicht gefolgt (Folgen Button) -->
-        <Button 
-          v-else 
+        <Button
+          v-else
           @click="toggleFollow"
           :disabled="isTogglingFollow"
           class="w-full rounded-xl py-2 h-10 font-bold bg-blue-600 hover:bg-blue-700 text-white active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5"
@@ -251,7 +253,9 @@ const getGradientByName = (name) => {
       <!-- Statistiken Dashboards -->
       <div class="grid grid-cols-3 gap-1 w-full mb-3 shrink-0">
         <!-- Beiträge -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center">
+        <div
+          class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center"
+        >
           <span class="text-base font-extrabold text-slate-800 leading-tight">
             {{ stats.posts }}
           </span>
@@ -261,7 +265,9 @@ const getGradientByName = (name) => {
         </div>
 
         <!-- Follower -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center">
+        <div
+          class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center"
+        >
           <span class="text-base font-extrabold text-slate-800 leading-tight">
             {{ stats.followers }}
           </span>
@@ -271,7 +277,9 @@ const getGradientByName = (name) => {
         </div>
 
         <!-- Gefolgt -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center">
+        <div
+          class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center"
+        >
           <span class="text-base font-extrabold text-slate-800 leading-tight">
             {{ stats.following }}
           </span>
@@ -286,7 +294,9 @@ const getGradientByName = (name) => {
         <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
           Über mich
         </span>
-        <p class="text-xs text-slate-650 leading-relaxed font-semibold break-words whitespace-pre-wrap">
+        <p
+          class="text-xs text-slate-650 leading-relaxed font-semibold break-words whitespace-pre-wrap"
+        >
           {{ user?.bio || 'Keine Beschreibung vorhanden.' }}
         </p>
       </div>

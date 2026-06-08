@@ -21,7 +21,7 @@ const hashPassword = async (pw) => {
   const msgBuffer = new TextEncoder().encode(pw)
   const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer)
   const hashArray = Array.from(new Uint8Array(hashBuffer))
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 // Erstellt ein neues Nutzerprofil in der Datenbank und gibt die neue userId an den Parent zurück.
@@ -36,13 +36,13 @@ const createProfile = async () => {
 
   try {
     const hashedPassword = await hashPassword(password.value)
-    
+
     const { data, error } = await supabaseClient
       .from('nutzer')
       .insert({
         name: name.value.trim(),
         passwort: hashedPassword,
-        bio: bio.value.trim()
+        bio: bio.value.trim(),
       })
       .select()
 
@@ -56,8 +56,9 @@ const createProfile = async () => {
       throw new Error('Es wurden keine Nutzerdaten zurückgegeben.')
     }
   } catch (err) {
-      console.error('Error creating profile:', err)
-      errorMessage.value = err.message || 'Fehler beim Erstellen des Profils. Bitte versuche es erneut.'
+    console.error('Error creating profile:', err)
+    errorMessage.value =
+      err.message || 'Fehler beim Erstellen des Profils. Bitte versuche es erneut.'
   } finally {
     isSubmitting.value = false
   }
@@ -78,8 +79,8 @@ const createProfile = async () => {
     <!-- Formular-Bereich -->
     <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-5 min-h-0 min-w-0 w-full">
       <!-- Fehler-Banner -->
-      <div 
-        v-if="errorMessage" 
+      <div
+        v-if="errorMessage"
         class="p-3.5 bg-rose-50 border border-rose-100 text-rose-650 rounded-2xl flex items-start gap-2.5 text-xs font-semibold"
       >
         <AlertCircle class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -89,19 +90,21 @@ const createProfile = async () => {
       <!-- Vorname Feld -->
       <div class="flex flex-col gap-1.5 w-full">
         <label class="text-xs font-bold text-slate-700">Vorname *</label>
-        <Input 
+        <Input
           v-model="name"
           type="text"
           placeholder="z.B. Max"
           class="bg-white border-slate-200 focus:bg-white text-sm h-10 rounded-xl w-full"
         />
-        <span class="text-[10px] text-slate-400">Dein Name, wie er auf Beiträgen angezeigt wird.</span>
+        <span class="text-[10px] text-slate-400"
+          >Dein Name, wie er auf Beiträgen angezeigt wird.</span
+        >
       </div>
 
       <!-- Passwort Feld -->
       <div class="flex flex-col gap-1.5 w-full">
         <label class="text-xs font-bold text-slate-700">Passwort *</label>
-        <Input 
+        <Input
           v-model="password"
           type="password"
           class="bg-white border-slate-200 focus:bg-white text-sm h-10 rounded-xl w-full"
@@ -116,14 +119,14 @@ const createProfile = async () => {
           v-model="bio"
           placeholder="Erzähle etwas über dich..."
           class="bg-white border-slate-200 focus:bg-white text-sm h-10 rounded-xl w-full"
-       ></Textarea>
+        ></Textarea>
         <span class="text-[10px] text-slate-400">Beschreibe dich kurz in ein paar Sätzen.</span>
       </div>
     </div>
 
     <!-- Footer mit Submit-Button -->
     <div class="p-4 bg-white border-t border-slate-100 flex justify-end shrink-0">
-      <Button 
+      <Button
         @click="createProfile"
         :disabled="isSubmitting || !name.trim() || !password.trim()"
         class="rounded-xl font-bold px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"

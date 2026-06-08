@@ -12,7 +12,7 @@ const editorMode = ref('blocks') // 'blocks' oder 'text'
 // Optionen für den Switch, zum Umschalten zwischen dem SQL-Text-Editor und dem SQL-Block-Editor
 const editorToggleOptions = [
   { value: 'text', label: 'SQL' },
-  { value: 'blocks', label: 'Blöcke' }
+  { value: 'blocks', label: 'Blöcke' },
 ]
 </script>
 
@@ -24,7 +24,6 @@ const editorToggleOptions = [
         <!-- Oben: Editor -->
         <pane size="50" min-size="30" max-size="70">
           <div class="card h-full w-full relative flex flex-col">
-
             <!-- Editor Bereich -->
             <div class="flex-1 overflow-auto">
               <SqlBlockEditor v-if="editorMode === 'blocks'" @switch-mode="editorMode = 'text'" />

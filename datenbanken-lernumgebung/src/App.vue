@@ -1,10 +1,5 @@
 <script setup>
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import LearningDashboard from '@/views/LearningDashboard.vue'
 import PhoneApp from '@/views/PhoneApp.vue'
 import 'vue-sonner/style.css'
@@ -26,24 +21,16 @@ import { DatabaseSearch } from 'lucide-vue-next'
             </div>
           </div>
           <TabsList class="shrink-0">
-            <TabsTrigger value="phone">
-              Social Media-App
-            </TabsTrigger>
-            <TabsTrigger value="dashboard">
-              Blick hinter die Kulissen
-            </TabsTrigger>
+            <TabsTrigger value="phone"> Social Media-App </TabsTrigger>
+            <TabsTrigger value="dashboard"> Blick hinter die Kulissen </TabsTrigger>
           </TabsList>
         </header>
 
         <!-- Tab-Inhalte -->
-        <TabsContent 
-          value="dashboard"
-          class="min-h-0 flex flex-col">
+        <TabsContent value="dashboard" class="min-h-0 flex flex-col">
           <LearningDashboard />
         </TabsContent>
-        <TabsContent 
-          value="phone"
-          class="min-h-0 flex flex-col">
+        <TabsContent value="phone" class="min-h-0 flex flex-col">
           <PhoneApp />
         </TabsContent>
       </Tabs>

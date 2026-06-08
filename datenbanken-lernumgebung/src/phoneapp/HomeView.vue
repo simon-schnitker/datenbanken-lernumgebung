@@ -20,7 +20,8 @@ const loadPosts = async () => {
   try {
     const { data: postsData, error: postsErr } = await supabaseClient
       .from('beiträge')
-      .select(`
+      .select(
+        `
         id,
         nutzer_id,
         inhalt,
@@ -31,7 +32,8 @@ const loadPosts = async () => {
         ),
         likes (count),
         kommentare (count)
-      `)
+      `,
+      )
       .order('erstellt_am', { ascending: false })
       .limit(20)
 
@@ -46,14 +48,14 @@ const loadPosts = async () => {
         .eq('nutzer_id', currentUserId.value)
 
       if (!likesErr && likesData) {
-        likedPostIds = new Set(likesData.map(l => l.beitrag_id))
+        likedPostIds = new Set(likesData.map((l) => l.beitrag_id))
       }
     }
 
-    posts.value = (postsData || []).map(post => ({
+    posts.value = (postsData || []).map((post) => ({
       ...post,
       likesCount: post.likes?.[0]?.count ?? 0,
-      hasLiked: likedPostIds.has(post.id)
+      hasLiked: likedPostIds.has(post.id),
     }))
   } catch (err) {
     console.error('Error loading posts:', err)
@@ -82,7 +84,7 @@ const toggleLike = async (post) => {
   // Optimistisches UI-Update
   post.hasLiked = !post.hasLiked
   post.likesCount = post.hasLiked ? post.likesCount + 1 : Math.max(0, post.likesCount - 1)
-  
+
   // Onboarding Store lokal benachrichtigen
   onboardingStore.trackLike(post.hasLiked)
 
@@ -98,16 +100,14 @@ const toggleLike = async (post) => {
       if (error) throw error
     } else {
       // Like in Datenbank eintragen
-      const { error } = await supabaseClient
-        .from('likes')
-        .insert({
-          beitrag_id: post.id,
-          nutzer_id: currentUserId.value
-        })
+      const { error } = await supabaseClient.from('likes').insert({
+        beitrag_id: post.id,
+        nutzer_id: currentUserId.value,
+      })
 
       if (error) throw error
     }
-    
+
     // Nach erfolgreichem Datenbank-Write synchronisieren
     await onboardingStore.checkProgress(currentUserId.value)
   } catch (err) {
@@ -154,7 +154,7 @@ const getGradientByName = (name) => {
     'from-blue-500 to-cyan-500',
     'from-teal-500 to-emerald-500',
     'from-amber-500 to-orange-500',
-    'from-fuchsia-500 to-purple-500'
+    'from-fuchsia-500 to-purple-500',
   ]
   if (!name) return gradients[0]
   let hash = 0
@@ -174,7 +174,7 @@ const formatDate = (dateStr) => {
     month: '2-digit',
     year: '2-digit',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
   })
 }
 </script>
@@ -184,39 +184,40 @@ const formatDate = (dateStr) => {
     <!-- Header mit Titel und Refresh Button -->
     <div class="p-3 bg-white border-b border-slate-100 flex items-center justify-between">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">
-          Neuste Beiträge
-        </h2>
+        <h2 class="text-xl font-bold text-slate-900">Neuste Beiträge</h2>
         <p class="text-xs text-slate-500">Aktuelle Neuigkeiten aus der Community</p>
       </div>
 
-      <Button 
+      <Button
         @click="loadPosts"
         :disabled="isLoading"
         variant="outline"
         title="Beiträge aktualisieren"
         class="p-2 w-8 h-8 rounded-full shadow-none"
       >
-        <RotateCw 
-          class="w-4.5 h-4.5 text-slate-600" 
-          :class="{ 'animate-spin': isLoading }"
-        />
+        <RotateCw class="w-4.5 h-4.5 text-slate-600" :class="{ 'animate-spin': isLoading }" />
       </Button>
     </div>
 
     <!-- Inhaltsbereich (scrollbare Liste) -->
     <div class="flex-1 overflow-y-auto p-3 min-h-0 min-w-0 w-full">
       <!-- Loading-Zustand -->
-      <div v-if="isLoading && posts.length === 0" class="flex flex-col items-center justify-center py-20 gap-3">
+      <div
+        v-if="isLoading && posts.length === 0"
+        class="flex flex-col items-center justify-center py-20 gap-3"
+      >
         <Spinner class="w-8 h-8 text-slate-400" />
         <p class="text-xs text-slate-400 font-medium">Lade Beiträge...</p>
       </div>
 
       <!-- Fehler-Zustand -->
-      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center py-16 text-center text-rose-500">
+      <div
+        v-else-if="errorMessage"
+        class="flex flex-col items-center justify-center py-16 text-center text-rose-500"
+      >
         <p class="text-sm font-medium">{{ errorMessage }}</p>
-        <button 
-          @click="loadPosts" 
+        <button
+          @click="loadPosts"
           class="mt-3 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-xl transition-all"
         >
           Erneut versuchen
@@ -225,13 +226,13 @@ const formatDate = (dateStr) => {
 
       <!-- Beiträge Liste -->
       <div v-else-if="posts.length > 0" class="flex flex-col gap-2 min-w-0 w-full">
-        <div 
-          v-for="post in posts" 
+        <div
+          v-for="post in posts"
           :key="post.id"
           class="flex gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 transition-all duration-300 cursor-pointer min-w-0 w-full"
         >
           <!-- Erste Initiale vom Namen im Kreis -->
-          <div 
+          <div
             @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
             class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0 bg-gradient-to-br cursor-pointer hover:opacity-90 active:scale-95 transition-all"
             :class="getGradientByName(post.nutzer?.name || '')"
@@ -243,7 +244,7 @@ const formatDate = (dateStr) => {
           <div class="flex-1 min-w-0">
             <!-- Kopfzeile: Name links, Datum & Uhrzeit rechts -->
             <div class="flex justify-between items-baseline gap-2">
-              <span 
+              <span
                 @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
                 class="font-bold text-slate-800 text-sm truncate hover:underline cursor-pointer"
               >
@@ -258,24 +259,26 @@ const formatDate = (dateStr) => {
             <p class="text-xs text-slate-600 mt-2.5 break-words break-all whitespace-pre-wrap">
               {{ post.inhalt }}
             </p>
-            
+
             <!-- Interaktionen (Likes & Kommentare) -->
-            <div class="flex items-center gap-6 mt-3.5 text-slate-450 border-t border-slate-100 pt-2.5">
+            <div
+              class="flex items-center gap-6 mt-3.5 text-slate-450 border-t border-slate-100 pt-2.5"
+            >
               <!-- Herz (Likes) -->
-              <button 
+              <button
                 @click.stop="toggleLike(post)"
                 class="flex items-center gap-1.5 transition-all active:scale-90 cursor-pointer outline-none select-none hover:text-rose-500"
                 :class="post.hasLiked ? 'text-rose-500' : 'text-slate-600'"
               >
-                <Heart 
-                  class="w-4 h-4 transition-colors" 
+                <Heart
+                  class="w-4 h-4 transition-colors"
                   :class="post.hasLiked ? 'fill-rose-500 text-rose-500' : ''"
                 />
                 <span class="text-xs font-semibold">{{ post.likesCount }}</span>
               </button>
-              
+
               <!-- Kommentar Button -->
-              <button 
+              <button
                 @click.stop="openComments(post)"
                 class="flex items-center gap-1.5 transition-all active:scale-90 cursor-pointer outline-none select-none text-slate-600 hover:text-blue-500"
               >
@@ -296,15 +299,15 @@ const formatDate = (dateStr) => {
         <p class="text-xs text-slate-400 mt-1 max-w-[220px]">
           Es gibt noch keine Beiträge in der Datenbank.
         </p>
-        <button 
-          @click="loadPosts" 
+        <button
+          @click="loadPosts"
           class="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-xl transition-all"
         >
           Aktualisieren
         </button>
       </div>
       <!-- Floating Action Button zum Erstellen eines Beitrags -->
-      <button 
+      <button
         @click="emit('open-create-post')"
         class="absolute bottom-4 right-4 w-12 h-12 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-all cursor-pointer z-30"
         title="Beitrag erstellen"

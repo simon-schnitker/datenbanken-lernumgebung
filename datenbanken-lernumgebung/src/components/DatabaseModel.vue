@@ -1,15 +1,16 @@
 <template>
-  <div class="h-[800px] w-full border border-gray-200 rounded-xl overflow-hidden bg-gray-50 shadow-inner relative">
-
+  <div
+    class="h-[800px] w-full border border-gray-200 rounded-xl overflow-hidden bg-gray-50 shadow-inner relative"
+  >
     <!-- Button, um die Ansicht auf die Tabellen zu zentrieren -->
     <div class="absolute top-4 right-4 z-10">
-        <Button variant="outline" @click="resetView">Zentrieren</Button>
+      <Button variant="outline" @click="resetView">Zentrieren</Button>
     </div>
 
     <!-- Canvas, um das EER-Modell darzustellen, Scrollen zum Zoomen, Ziehen zum Verschieben -->
-    <VueFlow 
+    <VueFlow
       :nodes="nodes"
-      :edges="edges" 
+      :edges="edges"
       :fit-view-on-init="true"
       :min-zoom="0.4"
       :max-zoom="2"
@@ -27,26 +28,26 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { VueFlow, useVueFlow } from '@vue-flow/core';
-import { Background } from '@vue-flow/background';
-import TableNode from './TableNode.vue';
+import { ref, onMounted } from 'vue'
+import { VueFlow, useVueFlow } from '@vue-flow/core'
+import { Background } from '@vue-flow/background'
+import TableNode from './TableNode.vue'
 
-import '@vue-flow/core/dist/style.css';
-import '@vue-flow/core/dist/theme-default.css';
-import Button from './ui/button/Button.vue';
+import '@vue-flow/core/dist/style.css'
+import '@vue-flow/core/dist/theme-default.css'
+import Button from './ui/button/Button.vue'
 
-const { fitView, onPaneReady } = useVueFlow();
+const { fitView, onPaneReady } = useVueFlow()
 
 // Setzt die Ansicht auf die Tabellen zurück.
 const resetView = () => {
-  fitView({ padding: 0.2, duration: 800 }); 
-};
+  fitView({ padding: 0.2, duration: 800 })
+}
 
 // Automatisch zentrieren, wenn das Pane geladen ist
 onPaneReady(() => {
-    fitView({ padding: 0.2 });
-});
+  fitView({ padding: 0.2 })
+})
 
 // Definiert die Tabellen und deren Positionen.
 const nodes = ref([
@@ -59,9 +60,9 @@ const nodes = ref([
       headerColor: 'bg-olive-500',
       columns: [
         { name: 'folger_id', type: 'INT', isPrimary: true, isForeign: true },
-        { name: 'gefolgter_id', type: 'INT', isPrimary: true, isForeign: true }
-      ]
-    }
+        { name: 'gefolgter_id', type: 'INT', isPrimary: true, isForeign: true },
+      ],
+    },
   },
   {
     id: 'table-nutzer',
@@ -75,9 +76,9 @@ const nodes = ref([
         { name: 'name', type: 'VARCHAR' },
         { name: 'passwort', type: 'VARCHAR' },
         { name: 'registriert_am', type: 'TIMESTAMP' },
-        { name: 'bio', type: 'TEXT' }
-      ]
-    }
+        { name: 'bio', type: 'TEXT' },
+      ],
+    },
   },
   {
     id: 'table-likes',
@@ -88,9 +89,9 @@ const nodes = ref([
       headerColor: 'bg-rose-400',
       columns: [
         { name: 'nutzer_id', type: 'INT', isPrimary: true, isForeign: true },
-        { name: 'beitrag_id', type: 'INT', isPrimary: true, isForeign: true }
-      ]
-    }
+        { name: 'beitrag_id', type: 'INT', isPrimary: true, isForeign: true },
+      ],
+    },
   },
   {
     id: 'table-posts',
@@ -103,9 +104,9 @@ const nodes = ref([
         { name: 'id', type: 'INT', isPrimary: true },
         { name: 'nutzer_id', type: 'INT', isForeign: true },
         { name: 'inhalt', type: 'TEXT' },
-        { name: 'erstellt_am', type: 'TIMESTAMP' }
-      ]
-    }
+        { name: 'erstellt_am', type: 'TIMESTAMP' },
+      ],
+    },
   },
   {
     id: 'table-kommentare',
@@ -119,11 +120,11 @@ const nodes = ref([
         { name: 'nutzer_id', type: 'INT', isForeign: true },
         { name: 'beitrag_id', type: 'INT', isForeign: true },
         { name: 'erstellt_am', type: 'TIMESTAMP' },
-        { name: 'inhalt', type: 'TEXT' }
-      ]
-    }
-  }
-]);
+        { name: 'inhalt', type: 'TEXT' },
+      ],
+    },
+  },
+])
 
 // Erstellt eine Kante zwischen zwei Tabellen.
 // id: Eindeutiger Bezeichner für die Kante.
@@ -133,7 +134,15 @@ const nodes = ref([
 // targetTable: Name der Zieltablle.
 // targetColumn: Name der Zielspalte.
 // targetSide: Seite der Zieltablle, an der die Kante angebracht wird (left/right).
-const createEdge = (id, sourceTable, sourceColumn, sourceSide, targetTable, targetColumn, targetSide) => ({
+const createEdge = (
+  id,
+  sourceTable,
+  sourceColumn,
+  sourceSide,
+  targetTable,
+  targetColumn,
+  targetSide,
+) => ({
   id: id,
   source: `table-${sourceTable}`,
   sourceHandle: `${sourceSide}-source-${sourceColumn}`,
@@ -142,30 +151,29 @@ const createEdge = (id, sourceTable, sourceColumn, sourceSide, targetTable, targ
   animated: true,
   style: { stroke: 'var(--color-slate-500)', strokeWidth: 2, strokeDasharray: '5 5' },
   type: 'default',
-});
+})
 
 // Erstellt die Kanten zwischen den Tabellen.
 const edges = ref([
   // Follower -> Nutzer (Fremdschlüssel folger_id/gefolgter_id in Follower ist Source, Primärschlüssel id in Nutzer ist Target)
   createEdge('e-follower-nutzer1', 'follower', 'folger_id', 'right', 'nutzer', 'id', 'left'),
   createEdge('e-follower-nutzer2', 'follower', 'gefolgter_id', 'right', 'nutzer', 'id', 'left'),
-  
+
   // Likes -> Nutzer (Fremdschlüssel nutzer_id in Likes ist Source, Primärschlüssel id in Nutzer ist Target)
   createEdge('e-nutzer-likes', 'likes', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
-  
+
   // Beiträge -> Nutzer (Fremdschlüssel nutzer_id in Beiträge ist Source, Primärschlüssel id in Nutzer ist Target)
   createEdge('e-nutzer-posts', 'posts', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
-  
+
   // Kommentare -> Nutzer (Fremdschlüssel nutzer_id in Kommentare ist Source, Primärschlüssel id in Nutzer ist Target)
   createEdge('e-nutzer-kommentare', 'kommentare', 'nutzer_id', 'left', 'nutzer', 'id', 'right'),
-  
+
   // Likes -> Beiträge (Fremdschlüssel beitrag_id in Likes ist Source, Primärschlüssel id in Beiträge ist Target)
   createEdge('e-posts-likes', 'likes', 'beitrag_id', 'right', 'posts', 'id', 'left'),
 
   // Kommentare -> Beiträge (Fremdschlüssel beitrag_id in Kommentare ist Source, Primärschlüssel id in Beiträge ist Target)
-  createEdge('e-posts-kommentare', 'kommentare', 'beitrag_id', 'right', 'posts', 'id', 'left')
-]);
+  createEdge('e-posts-kommentare', 'kommentare', 'beitrag_id', 'right', 'posts', 'id', 'left'),
+])
 </script>
 
-<style>
-</style>
+<style></style>

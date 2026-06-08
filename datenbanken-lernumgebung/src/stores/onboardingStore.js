@@ -4,13 +4,13 @@ import { supabaseClient } from '../lib/supabase'
 
 export const useOnboardingStore = defineStore('onboarding', () => {
   const userId = ref(null)
-  
+
   const tasks = ref({
     hasAccount: false,
     likesCount: 0,
     hasPost: false,
     hasComment: false,
-    followsCount: 0
+    followsCount: 0,
   })
 
   const loading = ref(false)
@@ -45,7 +45,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
         likesCount: 0,
         hasPost: false,
         hasComment: false,
-        followsCount: 0
+        followsCount: 0,
       }
       return
     }
@@ -60,7 +60,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
         .from('likes')
         .select('*', { count: 'exact', head: true })
         .eq('nutzer_id', currentId)
-      
+
       if (!likesError) {
         tasks.value.likesCount = likesCount || 0
       }
@@ -70,7 +70,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
         .from('beiträge')
         .select('*', { count: 'exact', head: true })
         .eq('nutzer_id', currentId)
-      
+
       if (!postsError) {
         tasks.value.hasPost = (postsCount || 0) > 0
       }
@@ -78,16 +78,18 @@ export const useOnboardingStore = defineStore('onboarding', () => {
       // Abrufen, wie viele Kommentare der Nutzer geschrieben hat und ob er auf Beiträge von anderen kommentiert hat
       const { data: commentsData, error: commentsError } = await supabaseClient
         .from('kommentare')
-        .select(`
+        .select(
+          `
           id,
           beiträge:beitrag_id (
             nutzer_id
           )
-        `)
+        `,
+        )
         .eq('nutzer_id', currentId)
 
       if (!commentsError && commentsData) {
-        const hasCommentOnOther = commentsData.some(c => {
+        const hasCommentOnOther = commentsData.some((c) => {
           const post = c.beiträge || c.beitrag
           return post && post.nutzer_id !== currentId
         })
@@ -151,6 +153,6 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     trackLike,
     trackPost,
     trackComment,
-    trackFollow
+    trackFollow,
   }
 })

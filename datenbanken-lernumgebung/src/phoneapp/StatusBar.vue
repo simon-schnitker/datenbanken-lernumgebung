@@ -4,12 +4,12 @@
     <div class="flex-1 flex justify-start items-center">
       <span class="text-xs">09:41</span>
     </div>
-    
+
     <!-- Mitte: Notch -->
     <div class="flex-none flex justify-center items-center h-full">
       <div class="w-22 h-6 bg-black rounded-xl"></div>
     </div>
-    
+
     <!-- Rechts: Icons -->
     <div class="flex-1 flex justify-end items-center gap-1.5">
       <Signal class="w-4 h-4" />

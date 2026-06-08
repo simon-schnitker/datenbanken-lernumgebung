@@ -47,7 +47,7 @@ const performSearch = async (query: string) => {
 // Watcher für die Suchanfrage mit 300ms Debounce zur Reduzierung von API-Aufrufen
 watch(searchQuery, (newVal) => {
   if (debounceTimeout) clearTimeout(debounceTimeout)
-  
+
   if (!newVal.trim()) {
     users.value = []
     isLoading.value = false
@@ -76,7 +76,7 @@ const getGradientByName = (name: string) => {
     'from-blue-500 to-cyan-500',
     'from-teal-500 to-emerald-500',
     'from-amber-500 to-orange-500',
-    'from-fuchsia-500 to-purple-500'
+    'from-fuchsia-500 to-purple-500',
   ]
   if (!name) return gradients[0]
   let hash = 0
@@ -93,15 +93,15 @@ const getGradientByName = (name: string) => {
     <!-- Header mit Titel und Searchbar -->
     <div class="p-4 bg-white border-b border-slate-100 flex flex-col gap-4">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">
-          Nutzer suchen
-        </h2>
+        <h2 class="text-xl font-bold text-slate-900">Nutzer suchen</h2>
         <p class="text-xs text-slate-500">Durchsuche die Datenbank nach Nutzern.</p>
       </div>
 
       <!-- Suchleiste -->
       <div class="relative w-full">
-        <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <Search
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"
+        />
         <Input
           v-model="searchQuery"
           type="text"
@@ -120,20 +120,23 @@ const getGradientByName = (name: string) => {
       </div>
 
       <!-- Fehler-Zustand -->
-      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center py-12 text-center text-rose-500">
+      <div
+        v-else-if="errorMessage"
+        class="flex flex-col items-center justify-center py-12 text-center text-rose-500"
+      >
         <p class="text-sm font-medium">{{ errorMessage }}</p>
       </div>
 
       <!-- Ergebnisse -->
       <div v-else-if="users.length > 0" class="flex flex-col gap-2.5">
-        <div 
-          v-for="user in users" 
+        <div
+          v-for="user in users"
           :key="user.id"
           @click="emit('open-profile', user.id)"
           class="flex items-center gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
         >
           <!-- Initiale Avatar Kreis -->
-          <div 
+          <div
             class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-md shrink-0 bg-gradient-to-br"
             :class="getGradientByName(user.name || '')"
           >
@@ -150,7 +153,10 @@ const getGradientByName = (name: string) => {
       </div>
 
       <!-- Leere Eingabe Zustand -->
-      <div v-else-if="!searchQuery" class="flex flex-col items-center justify-center py-16 text-center">
+      <div
+        v-else-if="!searchQuery"
+        class="flex flex-col items-center justify-center py-16 text-center"
+      >
         <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
           <Users class="w-5.5 h-5.5 text-slate-400" />
         </div>
