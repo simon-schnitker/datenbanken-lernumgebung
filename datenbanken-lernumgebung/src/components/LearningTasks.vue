@@ -209,7 +209,7 @@ const isAtAbsoluteStart = computed(() => {
 <template>
   <div class="h-full w-full flex flex-col bg-white">
     <!-- Header -->
-    <header class="p-4 border-b border-slate-100 flex flex-col gap-3 shrink-0">
+    <header class="p-4 border-b border-slate-200 flex flex-col gap-3 shrink-0">
       <div class="flex items-center gap-2">
         <BookOpen class="w-5 h-5 text-cyan-700" />
         <h2 class="font-bold text-lg text-slate-800">Lernaufgaben</h2>
@@ -249,7 +249,7 @@ const isAtAbsoluteStart = computed(() => {
     </header>
 
     <!-- Carousel, um durch die Aufgaben durchanimieren zu können -->
-    <div class="flex-1 min-h-0 relative bg-slate-50">
+    <div class="flex-1 min-h-0 relative bg-white">
       <Carousel
         class="h-full w-full"
         @init-api="onInitApi"
@@ -261,31 +261,31 @@ const isAtAbsoluteStart = computed(() => {
           <CarouselItem 
             v-for="(item, idx) in allTasks" 
             :key="idx"
-            class="h-full w-full pl-0 flex flex-col p-3"
+            class="h-full w-full pl-0 flex flex-col"
           >
             <!-- Aufgabenkarte -->
             <div 
-              class="flex-1 bg-white rounded-xl border p-5 flex flex-col overflow-hidden transition-all duration-300"
+              class="flex-1 bg-white flex flex-col overflow-hidden transition-all duration-300 border-l-4"
               :class="item.task.isDone 
-                ? 'border-emerald-300 ring-4 ring-emerald-500/10' 
-                : 'border-slate-200'"
+                ? 'border-l-emerald-500 bg-emerald-50/5' 
+                : 'border-l-transparent'"
             >
               <!-- Header der Karte: Titel + Pille/Badge -->
-              <div class="flex justify-between items-center gap-3 mb-4 shrink-0 border-b border-slate-00 pb-3">
-                <h3 class="font-bold text-black text-[16px] uppercase tracking-wide flex-1 leading-snug">
+              <div class="flex justify-between items-center gap-3 shrink-0 border-slate-100 px-5 pt-7 pb-4">
+                <h3 class="font-bold text-black text-[17px] uppercase tracking-wide flex-1 leading-snug">
                   {{ item.task.title }}
                 </h3>
 
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span 
-                    class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shrink-0"
+                    class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shrink-0"
                     :class="getTaskTypeBadgeClass(item.taskIdx)"
                   >
                     {{ getTaskTypeName(item.taskIdx) }}
                   </span>
                   <span 
                     v-if="item.task.isDone"
-                    class="flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    class="flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold px-2 py-1 rounded-full"
                   >
                     <CheckCircle2 class="w-3 h-3" />
                     GELÖST
@@ -294,7 +294,7 @@ const isAtAbsoluteStart = computed(() => {
               </div>
 
               <!-- Aufgabentext -->
-              <div class="flex-1 overflow-y-auto space-y-8">
+              <div class="flex-1 overflow-y-auto px-5 space-y-8">
                 <!-- BESCHREIBUNG -->
                 <div v-if="item.task.intro" class="space-y-1.5">
                   <h4 class="text-[11px] font-bold text-sky-700 uppercase tracking-wide">Beschreibung</h4>
@@ -325,12 +325,12 @@ const isAtAbsoluteStart = computed(() => {
                       <div class="flex-1 min-w-0 flex flex-col">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Schritt {{ sIdx + 1 }}</span>
                         <h5 class="text-[14px] font-bold uppercase text-black leading-tight mb-1" v-html="step.title"></h5>
-                        <p class="text-[12px] text-slate-900 mt-1" v-html="step.text"></p>
+                        <p class="text-[13px] text-slate-900" v-html="step.text"></p>
                         
                         <!-- Optionaler Hilfetext für den Schritt -->
                         <div 
                           v-if="step.helpText" 
-                          class="mt-2 text-[11px] text-slate-600 bg-white border border-slate-100 rounded-lg p-2 flex items-start gap-1.5"
+                          class="mt-2 text-[11px] text-slate-700 bg-white border border-slate-100 rounded-lg p-2 flex items-start gap-1.5"
                         >
                           <Lightbulb class="w-3.5 h-3.5 text-amber-500 fill-amber-100 shrink-0 mt-0.5" />
                           <span v-html="step.helpText"></span>
@@ -376,7 +376,7 @@ const isAtAbsoluteStart = computed(() => {
     </div>
 
     <!-- Navigation Footer -->
-    <footer class="p-4 bg-white border-t border-slate-150 flex items-center justify-between shrink-0">
+    <footer class="p-4 bg-slate-50 border-t border-slate-150 flex items-center justify-between shrink-0">
       <!-- Links: Zurück und Überspringen -->
       <div class="flex items-center gap-1.5">
         <Button
@@ -391,7 +391,7 @@ const isAtAbsoluteStart = computed(() => {
         </Button>
         <Button
           variant="ghost"
-          class="h-9 text-xs font-semibold px-3 text-slate-500 hover:text-slate-950 gap-1.5 rounded-lg"
+          class="h-9 text-xs font-semibold px-3 text-slate-950 gap-1.5 rounded-lg"
           @click="learningStore.skipTask()"
           :disabled="isAtAbsoluteEnd"
           title="Aufgabe überspringen"

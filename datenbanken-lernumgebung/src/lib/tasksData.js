@@ -28,7 +28,6 @@ export const getTaskPackages = () => [
         new Step({
           title: 'SELECT',
           text: 'Ziehe zuerst einen <b>SELECT-Block</b> auf die Arbeitsfläche. Dieser gibt an, welche <b>Spalten</b> wir aus einer Tabelle abrufen möchten.',
-          helpText: 'Das Sternchen <b>(*)</b> bedeutet, dass <b>alle</b> verfügbaren Spalten abgerufen werden.',
           blockType: 'SELECT'
         }),
         new Step({
@@ -105,21 +104,21 @@ export const getTaskPackages = () => [
       level: 2,
       title: 'Heutige Beiträge',
       intro: 'Wir wechseln nun einmal zur Tabelle <b>Beiträge</b> und möchten dort ein paar Einträge abrufen. Der SELECT-Block ist bereits für dich platziert.',
-      taskDescription: 'Füge einen <b>FROM-Block</b> hinzu und wähle die Tabelle <b>Beiträge</b> aus.\nErgänze einen <b>WHERE-Block</b>, um nur die Beiträge zu sehen, die <b>heute</b> erstellt wurden.',
+      taskDescription: 'Füge einen <b>FROM-Block</b> hinzu und wähle die Tabelle <b>Beiträge</b> aus.\nErgänze einen <b>WHERE-Block</b>, um die Beiträge abzurufen, die am <b>10.06.2026</b> erstellt wurden.',
       steps: [],
       initialBlocks: [createSelectAllBlock()],
-      solutionSql: "SELECT name, bio FROM Nutzer WHERE erstelldatum = '2026-06-11';",
+      solutionSql: "SELECT * FROM Beiträge WHERE erstellt_am = '2026-06-10';",
       isDone: false,
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.WHERE]
     }),
     new Task({
       level: 3,
       title: 'Neu registrierte Nutzer',
-      intro: 'Jetzt bist du wieder alleine dran! Finde heraus, wer sich am 05.06.2026 oder später einen Account erstellt hat.',
-      taskDescription: 'Zeige die Spalten <b>name</b> und <b>registriert_am</b> aus der Tabelle <b>Nutzer</b> an.\nFiltere die Daten so, dass nur Nutzer angezeigt werden, die sich am <b>05.06.2026 oder später</b> registriert haben.',
+      intro: 'Jetzt bist du wieder alleine dran! Finde heraus, wer sich seit dem 01.06.2026 einen Account erstellt hat.',
+      taskDescription: 'Zeige die Spalten <b>name</b> und <b>registriert_am</b> aus der Tabelle <b>Nutzer</b> an.\nFiltere die Daten so, dass nur Nutzer angezeigt werden, die sich am <b>01.06.2026 oder später</b> registriert haben.',
       steps: [],
       initialBlocks: [],
-      solutionSql: "SELECT name, registriert_am FROM Nutzer WHERE registriert_am >= '2026-06-05';",
+      solutionSql: "SELECT name, registriert_am FROM Nutzer WHERE registriert_am >= '2026-06-01';",
       isDone: false,
       useBlock: []
     })
@@ -208,7 +207,10 @@ export const getTaskPackages = () => [
         })
       ],
       initialBlocks: [],
-      solutionSql: 'SELECT * FROM Kommentare JOIN Nutzer ON Nutzer.id = Kommentare.nutzer_id;',
+      solutionSql: [
+        'SELECT * FROM Kommentare JOIN Nutzer ON Nutzer.id = Kommentare.nutzer_id;',
+        'SELECT * FROM Nutzer JOIN Kommentare ON Nutzer.id = Kommentare.nutzer_id;'
+      ],
       isDone: false,
       selfExplanationPrompt: 'Was ist der Unterschied zwischen einem Primärschlüssel und einem Fremdschlüssel?',
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.JOIN]
@@ -220,7 +222,10 @@ export const getTaskPackages = () => [
       taskDescription: 'Verwende einen <b>JOIN-Block</b>, um die Tabelle <b>Beiträge</b> mit der Tabelle <b>Nutzer</b> zu verbinden.\nZeige nur die Spalten <b>Beiträge.inhalt</b> und <b>Nutzer.name</b> an.',
       steps: [],
       initialBlocks: [createSelectAllBlock(), createFromBlock('Beiträge')],
-      solutionSql: 'SELECT Beiträge.inhalt, Nutzer.name FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id;',
+      solutionSql: [
+        'SELECT Beiträge.inhalt, Nutzer.name FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id;',
+        'SELECT Beiträge.inhalt, Nutzer.name FROM Nutzer JOIN Beiträge ON Beiträge.nutzer_id = Nutzer.id;'
+      ],
       isDone: false,
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.JOIN]
     }),
@@ -228,10 +233,13 @@ export const getTaskPackages = () => [
       level: 3,
       title: 'Inhalte filtern',
       intro: 'In dieser finalen Aufgabe kombinierst du alles, was du heute gelernt hast.\nEin Nutzer namens Felix verhält sich auf unserer Plattform merkwürdig. Du sollst nun alle seine Beiträge genauer unter die Lupe zu nehmen.',
-      taskDescription: 'Erstelle eine Übersicht, die den <b>Namen</b>, den <b>Inhalt</b> und das <b>Erstellungsdatum</b> anzeigt. Du musst dazu die Tabellen <b>Beiträge</b> und <b>Nutzer</b> miteinander verbinden.\nFiltere anschließend die Daten so, dass nur die Beiträge des Nutzers mit dem Namen <b>Felix</b> angezeigt werden. Sortiere die Ergebnisse <b>absteigend</b> nach dem Erstellungsdatum.',
+      taskDescription: 'Erstelle eine Übersicht, welche die Spalten <b>Namen</b>, <b>Inhalt</b> und <b>Erstellungsdatum</b> abruft. Du musst dazu die Tabellen <b>Beiträge</b> und <b>Nutzer</b> miteinander verbinden.\nFiltere anschließend die Daten so, dass nur die Beiträge des Nutzers mit dem Namen <b>Felix</b> angezeigt werden. Sortiere die Ergebnisse <b>absteigend</b> nach dem Erstellungsdatum.',
       steps: [],
       initialBlocks: [],
-      solutionSql: "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Felix' ORDER BY Beiträge.erstellt_am DESC;",
+      solutionSql: [
+        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Felix' ORDER BY Beiträge.erstellt_am DESC;",
+        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Nutzer JOIN Beiträge ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Felix' ORDER BY Beiträge.erstellt_am DESC;"
+      ],
       isDone: false,
       useBlock: []
     })

@@ -146,8 +146,8 @@ const getFirstInitial = (name) => {
   return name.trim()[0].toUpperCase()
 }
 
-// Gibt einen zufälligen Farbverlauf zurück.
-const getRandomGradient = () => {
+// Gibt einen konsistenten Farbverlauf basierend auf dem Namen zurück.
+const getGradientByName = (name) => {
   const gradients = [
     'from-pink-500 to-rose-500',
     'from-purple-500 to-indigo-500',
@@ -156,9 +156,13 @@ const getRandomGradient = () => {
     'from-amber-500 to-orange-500',
     'from-fuchsia-500 to-purple-500'
   ]
-
-  const randomIndex = Math.floor(Math.random() * gradients.length)
-  return gradients[randomIndex]
+  if (!name) return gradients[0]
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const index = Math.abs(hash) % gradients.length
+  return gradients[index]
 }
 
 // Formatiert das Datum in ein deutsches Format.
@@ -224,13 +228,13 @@ const formatDate = (dateStr) => {
         <div 
           v-for="post in posts" 
           :key="post.id"
-          class="flex gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 hover:bg-slate-100 transition-all duration-300 cursor-pointer min-w-0 w-full"
+          class="flex gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 transition-all duration-300 cursor-pointer min-w-0 w-full"
         >
           <!-- Erste Initiale vom Namen im Kreis -->
           <div 
             @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
             class="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0 bg-gradient-to-br cursor-pointer hover:opacity-90 active:scale-95 transition-all"
-            :class="getRandomGradient()"
+            :class="getGradientByName(post.nutzer?.name || '')"
           >
             {{ getFirstInitial(post.nutzer?.name || '?') }}
           </div>
@@ -250,24 +254,22 @@ const formatDate = (dateStr) => {
               </span>
             </div>
 
-
-
             <!-- Beitrags-Text -->
             <p class="text-xs text-slate-600 mt-2.5 break-words break-all whitespace-pre-wrap">
               {{ post.inhalt }}
             </p>
             
             <!-- Interaktionen (Likes & Kommentare) -->
-            <div class="flex items-center gap-6 mt-3.5 text-slate-450 border-t border-slate-50 pt-2.5">
+            <div class="flex items-center gap-6 mt-3.5 text-slate-450 border-t border-slate-100 pt-2.5">
               <!-- Herz (Likes) -->
               <button 
                 @click.stop="toggleLike(post)"
                 class="flex items-center gap-1.5 transition-all active:scale-90 cursor-pointer outline-none select-none hover:text-rose-500"
-                :class="post.hasLiked ? 'text-rose-500' : 'text-slate-400'"
+                :class="post.hasLiked ? 'text-rose-500' : 'text-slate-600'"
               >
                 <Heart 
                   class="w-4 h-4 transition-colors" 
-                  :class="post.hasLiked ? 'fill-rose-500 text-rose-500' : 'text-slate-400'"
+                  :class="post.hasLiked ? 'fill-rose-500 text-rose-500' : ''"
                 />
                 <span class="text-xs font-semibold">{{ post.likesCount }}</span>
               </button>
@@ -275,7 +277,7 @@ const formatDate = (dateStr) => {
               <!-- Kommentar Button -->
               <button 
                 @click.stop="openComments(post)"
-                class="flex items-center gap-1.5 transition-all active:scale-90 cursor-pointer outline-none select-none text-slate-400 hover:text-blue-500"
+                class="flex items-center gap-1.5 transition-all active:scale-90 cursor-pointer outline-none select-none text-slate-600 hover:text-blue-500"
               >
                 <MessageCircle class="w-4 h-4 transition-colors" />
                 <span class="text-xs font-semibold">{{ post.kommentare?.[0]?.count ?? 0 }}</span>

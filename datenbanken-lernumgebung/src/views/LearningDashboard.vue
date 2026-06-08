@@ -2,13 +2,10 @@
 import { ref } from 'vue'
 import { Splitpanes, Pane } from 'splitpanes'
 import 'splitpanes/dist/splitpanes.css'
-
 import DatabaseModel from '@/components/DatabaseModel.vue'
 import SqlBlockEditor from '@/components/SqlBlockEditor.vue'
 import SqlTextEditor from '@/components/SqlTextEditor.vue'
-import SegmentedControl from '@/components/SegmentedControl.vue'
 import LearningTasks from '@/components/LearningTasks.vue'
-
 
 const editorMode = ref('blocks') // 'blocks' oder 'text'
 
@@ -46,7 +43,7 @@ const editorToggleOptions = [
     </pane>
 
     <!-- Rechte Seite: Aufgaben -->
-    <pane size="30" min-size="20" max-size="40">
+    <pane size="30" min-size="20" max-size="50">
       <div class="card h-full w-full">
         <LearningTasks />
       </div>

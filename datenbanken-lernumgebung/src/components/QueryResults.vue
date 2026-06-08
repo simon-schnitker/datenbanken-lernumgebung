@@ -1,7 +1,7 @@
 <template>
   <Drawer v-model:open="isOpen">
     <DrawerContent class="bg-white">
-      <div class="mx-auto w-full max-w-6xl flex flex-col h-full min-h-0">
+      <div class="mx-auto w-full max-w-7xl flex flex-col h-full min-h-0">
         <!-- Header -->
         <DrawerHeader class="border-b border-slate-200 pb-6 px-6 flex-shrink-0">
           <div class="flex items-start justify-between gap-4">
@@ -54,7 +54,7 @@
                     <td
                       v-for="col in columns"
                       :key="col + rowIndex"
-                      class="px-4 py-3 align-middle font-mono text-[13px] text-slate-900"
+                      class="px-4 py-3 align-middle text-[13px] text-slate-900"
                     >
                       {{ formatValue(row[col]) }}
                     </td>

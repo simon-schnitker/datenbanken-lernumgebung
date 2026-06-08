@@ -7,7 +7,7 @@
         :clone="cloneBlock"
         :sort="false" 
         item-key="id"
-        class="flex-1 overflow-y-scroll p-4 flex flex-col gap-1.5"
+        class="flex-1 overflow-y-auto p-5 flex flex-col gap-1.5"
       >
         <template #item="{ element }">
           <div 
@@ -49,7 +49,7 @@
     </div>
 
     <div class="w-full flex flex-col h-full overflow-hidden">
-      <div class="flex-1 overflow-y-auto relative bg-white rounded-bl-2xl">
+      <div class="flex-1 overflow-y-auto relative bg-white border-l border-b border-slate-100 rounded-bl-4xl">
         <div v-if="canvasBlocks.length === 0" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-0">
           <div class="bg-slate-100 p-4 rounded-full mb-3">
             <SquareDashedMousePointer class="w-8 h-8 text-slate-400" />
@@ -62,7 +62,7 @@
           v-model="canvasBlocks" 
           :group="{ name: 'sql-blocks' }"
           item-key="id"
-          class="min-h-full p-6 flex flex-col gap-1.5 z-10"
+          class="min-h-full p-5 flex flex-col gap-1.5 z-10"
           ghost-class="ghost-block"
         >
           <template #item="{ element, index }">
@@ -81,10 +81,18 @@
                   multiple v-model="element.selectedColumns"
                   @update:model-value="handleSelectionChange(element, $event)">
                     <SelectTrigger class="bg-white border-slate-200">
-                      <SelectValue placeholder="Spalte(n) wählen" />
+                      <span v-if="element.selectedColumns && element.selectedColumns.length > 0" class="text-sm">
+                        {{ element.selectedColumns.map(col => col.split('.').pop()).join(', ') }}
+                      </span>
+                      <SelectValue v-else placeholder="Spalte(n) wählen" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="*">*</SelectItem>
+                      <SelectItem value="*">
+                        <span class="flex items-center gap-1 text-slate-950 font-semibold">
+                          <span>*</span>
+                          <span class="text-[11px] text-slate-400 font-normal ml-1">(alle Spalten)</span>
+                        </span>
+                      </SelectItem>
                       <SelectGroup v-for="group in availableColumns" :key="group.table">
                         <SelectLabel class="text-s text-slate-400 font-semibold pt-4">{{ group.table }}</SelectLabel>
                         <SelectItem v-for="column in group.columns" :key="group.table + '.' + column.name" :value="group.table + '.' + column.name">
@@ -354,7 +362,7 @@
         </draggable>
       </div>
 
-      <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0 border-t border-slate-100">
+      <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0">
         <Button v-show="false" @click="emit('switch-mode')" variant="outline" title="Zu SQL wechseln">
           <code-xml class="w-4 h-4"></code-xml>
         </Button>
@@ -599,7 +607,7 @@ function checkForSelectAndFromBlocks() {
 
   if (!hasSelect || !hasFrom) {
     toast.dismiss();
-    showValidationError('Fehlende Blöcke', 'Eine gültige SQL-Abfrage benötigt immer einen SELECT-Block und einen FROM-Block.');
+    showValidationError('Eine gültige SQL-Abfrage benötigt immer einen SELECT-Block und einen FROM-Block.');
     return false;
   }
   return true;
@@ -629,7 +637,7 @@ const checkForDuplicates = () => {
 
   if (duplicates.length > 0) {
     toast.dismiss();
-    showValidationError('Doppelte Blöcke', `Du hast folgende Blöcke mehrfach auf die Fläche gezogen: ${duplicates.join(', ')}. Bitte verwende jeden dieser Blöcke nur einmal.`);
+    showValidationError(`Du hast folgende Blöcke mehrfach auf die Fläche gezogen: ${duplicates.join(', ')}. Bitte verwende jeden dieser Blöcke nur einmal.`);
     return false;
   }
   return true;
@@ -664,7 +672,7 @@ const validateLogicalOrder = () => {
 
     if (currentOrder > nextOrder) {
       toast.dismiss();
-      showValidationError('Falsche Reihenfolge', `Der ${current.text}-Block darf nicht vor dem ${next.text}-Block stehen.\nTipp: ${hints[next.type]}`);
+      showValidationError(`Der ${current.text}-Block darf nicht vor dem ${next.text}-Block stehen.\nTipp: ${hints[next.type]}`);
       return false;
     }
   }
@@ -680,7 +688,7 @@ const checkSelections = () => {
   for (const fromBlock of fromBlocks) {
     if (!fromBlock.selectedTable) {
       toast.dismiss();
-      showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im FROM-Block aus.');
+      showValidationError('Bitte wähle eine Tabelle im FROM-Block aus.');
       return false;
     }
     selectedTables.push(fromBlock.selectedTable);
@@ -691,17 +699,17 @@ const checkSelections = () => {
   for (const whereBlock of whereBlocks) {
     if (!whereBlock.selectedColumn) {
       toast.dismiss();
-      showValidationError('Fehlende Spalte', 'Bitte wähle eine Spalte im WHERE-Block aus.');
+      showValidationError('Bitte wähle eine Spalte im WHERE-Block aus.');
       return false;
     }
     if (!whereBlock.selectedOperator) {
       toast.dismiss();
-      showValidationError('Fehlender Operator', 'Bitte wähle einen Operator im WHERE-Block aus.');
+      showValidationError('Bitte wähle einen Operator im WHERE-Block aus.');
       return false;
     }
     if (whereBlock.selectedValue === undefined || whereBlock.selectedValue === null || whereBlock.selectedValue === '') {
       toast.dismiss();
-      showValidationError('Fehlender Wert', 'Bitte gib einen Wert im WHERE-Block ein.');
+      showValidationError('Bitte gib einen Wert im WHERE-Block ein.');
       return false;
     }
   }
@@ -711,22 +719,22 @@ const checkSelections = () => {
   for (const joinBlock of joinBlocks) {
     if (!joinBlock.selectedTable) {
       toast.dismiss();
-      showValidationError('Fehlende Tabelle', 'Bitte wähle eine Tabelle im JOIN-Block aus.');
+      showValidationError('Bitte wähle eine Tabelle im JOIN-Block aus.');
       return false;
     }
     if (selectedTables.includes(joinBlock.selectedTable)) {
       toast.dismiss();
-      showValidationError('Doppelte Tabelle', `Die Tabelle "${joinBlock.selectedTable}" wird bereits in einem FROM-Block oder einem anderen JOIN-Block verwendet.`);
+      showValidationError(`Die Tabelle "${joinBlock.selectedTable}" wird bereits in einem FROM-Block oder einem anderen JOIN-Block verwendet.`);
       return false;
     }
     if (!joinBlock.columnTable1) {
       toast.dismiss();
-      showValidationError('Fehlende Spalte', 'Bitte wähle die erste Spalte für die Verknüpfung im JOIN-Block aus.');
+      showValidationError('Bitte wähle die erste Spalte für die Verknüpfung im JOIN-Block aus.');
       return false;
     }
     if (!joinBlock.columnTable2) {
       toast.dismiss();
-      showValidationError('Fehlende Spalte', 'Bitte wähle die zweite Spalte für die Verknüpfung im JOIN-Block aus.');
+      showValidationError('Bitte wähle die zweite Spalte für die Verknüpfung im JOIN-Block aus.');
       return false;
     }
 
@@ -740,7 +748,6 @@ const checkSelections = () => {
     if (!isPkOrFk(joinBlock.columnTable1) || !isPkOrFk(joinBlock.columnTable2)) {
       toast.dismiss();
       showValidationError(
-        'Ungültige Verknüpfung',
         'In einem JOIN-Block muss auf einer Seite eine Primärschlüsselspalte (id) und auf der anderen Seite eine Fremdschlüsselspalte (z.B. nutzer_id) ausgewählt werden.'
       );
       return false;
@@ -754,7 +761,7 @@ const checkSelections = () => {
   for (const orderByBlock of orderByBlocks) {
     if (!orderByBlock.selectedColumn) {
       toast.dismiss();
-      showValidationError('Fehlende Spalte', 'Bitte wähle eine Spalte im ORDER BY-Block aus.');
+      showValidationError('Bitte wähle eine Spalte im ORDER BY-Block aus.');
       return false;
     }
   }
@@ -763,11 +770,10 @@ const checkSelections = () => {
 };
 
 // Zeigt einen Validierungsfehler als Toast an.
-function showValidationError(title, message) {
+function showValidationError( message) {
   toast.dismiss();
-  toast(title, {
-    description: message,
-    duration: Infinity,
+  toast(message, {
+    duration: 8000,
     class: '!bg-rose-100 !border-rose-200 !text-rose-900'
   });
 }
@@ -816,5 +822,6 @@ const runQuery = async () => {
 .ghost-block {
   background-color: #f8fafc !important;
   border: 2px dashed #cbd5e1 !important;
+  height: 60px;
 }
 </style>

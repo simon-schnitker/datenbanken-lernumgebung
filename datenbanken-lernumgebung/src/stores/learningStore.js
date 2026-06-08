@@ -124,9 +124,10 @@ export const useLearningStore = defineStore('learning', () => {
     if (task.isDone) return true;
 
     const normalizedUser = normalizeSql(userSql);
-    const normalizedSolution = normalizeSql(task.solutionSql);
+    const solutions = Array.isArray(task.solutionSql) ? task.solutionSql : [task.solutionSql];
+    const isCorrect = solutions.some(sol => normalizeSql(sol) === normalizedUser);
 
-    if (normalizedUser === normalizedSolution) {
+    if (isCorrect) {
       task.isDone = true;
 
       toast.success(`Aufgabe "${task.title}" abgeschlossen!`, {

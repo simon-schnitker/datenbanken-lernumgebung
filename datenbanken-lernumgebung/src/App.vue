@@ -15,7 +15,7 @@ import { DatabaseSearch } from 'lucide-vue-next'
 <template>
   <div>
     <main class="learning-screen">
-      <Tabs default-value="dashboard" class="flex-1 flex flex-col min-h-0 gap-0">
+      <Tabs default-value="phone" class="flex-1 flex flex-col min-h-0 gap-0">
         <!-- Titelleiste -->
         <header class="card p-4 mb-2 flex justify-between items-center shrink-0">
           <div class="flex items-center gap-4">
@@ -37,11 +37,13 @@ import { DatabaseSearch } from 'lucide-vue-next'
 
         <!-- Tab-Inhalte -->
         <TabsContent 
-          value="dashboard">
+          value="dashboard"
+          class="min-h-0 flex flex-col">
           <LearningDashboard />
         </TabsContent>
         <TabsContent 
-          value="phone">
+          value="phone"
+          class="min-h-0 flex flex-col">
           <PhoneApp />
         </TabsContent>
       </Tabs>

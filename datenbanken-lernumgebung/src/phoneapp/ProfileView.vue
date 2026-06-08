@@ -154,8 +154,8 @@ const getFirstInitial = (name) => {
   return name.trim()[0].toUpperCase()
 }
 
-// Gibt einen zufälligen Farbverlauf zurück.
-const getRandomGradient = () => {
+// Gibt einen konsistenten Farbverlauf basierend auf dem Namen zurück.
+const getGradientByName = (name) => {
   const gradients = [
     'from-pink-500 to-rose-500',
     'from-purple-500 to-indigo-500',
@@ -164,9 +164,13 @@ const getRandomGradient = () => {
     'from-amber-500 to-orange-500',
     'from-fuchsia-500 to-purple-500'
   ]
-
-  const randomIndex = Math.floor(Math.random() * gradients.length)
-  return gradients[randomIndex]
+  if (!name) return gradients[0]
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const index = Math.abs(hash) % gradients.length
+  return gradients[index]
 }
 </script>
 
@@ -201,7 +205,7 @@ const getRandomGradient = () => {
         <!-- Avatar -->
         <div 
           class="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 bg-gradient-to-br"
-          :class="getRandomGradient()"
+          :class="getGradientByName(user?.name || '')"
         >
           {{ getFirstInitial(user?.name || '') }}
         </div>
