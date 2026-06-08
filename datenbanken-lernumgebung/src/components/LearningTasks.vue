@@ -181,9 +181,9 @@ const getIndicatorClass = (pkgIdx, taskIdx, task) => {
   if (isActive) {
     switch (pkgIdx) {
       case 0: return 'bg-indigo-600 w-4';
-      case 1: return 'bg-amber-500 w-4';
-      case 2: return 'bg-orange-500 w-4';
-      case 3: return 'bg-rose-500 w-4';
+      case 1: return 'bg-yellow-400 w-4';
+      case 2: return 'bg-orange-400 w-4';
+      case 3: return 'bg-rose-400 w-4';
       default: return 'bg-slate-800 w-4';
     }
   } else if (task.isDone) {
@@ -211,7 +211,7 @@ const isAtAbsoluteStart = computed(() => {
     <!-- Header -->
     <header class="p-4 border-b border-slate-100 flex flex-col gap-3 shrink-0">
       <div class="flex items-center gap-2">
-        <BookOpen class="w-5 h-5 text-indigo-600" />
+        <BookOpen class="w-5 h-5 text-cyan-700" />
         <h2 class="font-bold text-lg text-slate-800">Lernaufgaben</h2>
       </div>
 
@@ -294,16 +294,16 @@ const isAtAbsoluteStart = computed(() => {
               </div>
 
               <!-- Aufgabentext -->
-              <div class="flex-1 overflow-y-auto space-y-6">
+              <div class="flex-1 overflow-y-auto space-y-8">
                 <!-- BESCHREIBUNG -->
                 <div v-if="item.task.intro" class="space-y-1.5">
-                  <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Beschreibung</h4>
+                  <h4 class="text-[11px] font-bold text-sky-700 uppercase tracking-wide">Beschreibung</h4>
                   <p class="text-[15px] text-black whitespace-pre-line text-justify" v-html="item.task.intro"></p>
                 </div>
 
                 <!-- DEINE AUFGABE -->
                 <div class="space-y-1">
-                  <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Deine Aufgabe</h4>
+                  <h4 class="text-[11px] font-bold text-sky-700 uppercase tracking-wide">Deine Aufgabe</h4>
                   <p class="text-[15px]  text-black whitespace-pre-line" v-html="item.task.taskDescription"></p>
 
                   <!-- Steps -->
@@ -341,8 +341,8 @@ const isAtAbsoluteStart = computed(() => {
                 </div>
 
                 <!-- Benötigte Blöcke -->
-                <div v-if="item.task.useBlock && item.task.useBlock.length > 0" class="space-y-1.5 pt-1">
-                  <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Benötigte Blöcke</h4>
+                <div v-if="item.task.useBlock && item.task.useBlock.length > 0" class="space-y-1.5">
+                  <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Benötigte Blöcke</h4>
                   <div class="flex flex-wrap gap-1.5">
                     <div
                       v-for="bType in item.task.useBlock"

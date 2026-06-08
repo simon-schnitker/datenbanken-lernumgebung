@@ -20,7 +20,7 @@ const inspectedUserId = ref(null)
 const onboardingStore = useOnboardingStore()
 
 onMounted(async () => {
-  localStorage.clear() // Zum Testen
+  //localStorage.clear() // Zum Testen
   userId.value = localStorage.getItem('userId')
   if (userId.value) {
     await onboardingStore.checkProgress(parseInt(userId.value, 10))

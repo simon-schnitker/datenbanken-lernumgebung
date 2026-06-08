@@ -355,7 +355,7 @@
       </div>
 
       <footer class="p-3 bg-slate-50 flex justify-end gap-1 shrink-0 border-t border-slate-100">
-        <Button @click="emit('switch-mode')" variant="outline" title="Zu SQL wechseln">
+        <Button v-show="false" @click="emit('switch-mode')" variant="outline" title="Zu SQL wechseln">
           <code-xml class="w-4 h-4"></code-xml>
         </Button>
         <Button @click="runQuery" :disabled="isLoading || canvasBlocks.length === 0">

@@ -69,7 +69,7 @@ export class WhereBlock extends SqlBlock {
         this.selectedValue = '';
         this.color = 'bg-amber-100 border-amber-200';
         this.icon = Filter;
-        this.infoText = "Mit diesem Block filterst du die Zeilen der Tabelle basierend auf einer Bedingung.";
+        this.infoText = "Mit diesem Block filterst du die Zeilen der Ergebnismenge basierend auf einer Bedingung.";
     }
 
     toString() {
@@ -110,7 +110,7 @@ export class LimitBlock extends SqlBlock {
         this.limitValue = 10;
         this.color = 'bg-slate-100 border-slate-200';
         this.icon = Hash;
-        this.infoText = "Mit diesem Block begrenzt du die Anzahl der ausgegebenen Zeilen in der Ergebnismenge.";
+        this.infoText = "Mit diesem Block begrenzt du die Anzahl der ausgegebenen Zeilen.";
     }
 
     toString() {

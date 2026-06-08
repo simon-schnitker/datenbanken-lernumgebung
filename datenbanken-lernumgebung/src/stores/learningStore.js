@@ -130,7 +130,7 @@ export const useLearningStore = defineStore('learning', () => {
       task.isDone = true;
 
       toast.success(`Aufgabe "${task.title}" abgeschlossen!`, {
-        duration: 3000,
+        duration: 6000,
         class: '!bg-emerald-100 !border-emerald-200 !text-emerald-900 font-semibold'
       });
       return true;
