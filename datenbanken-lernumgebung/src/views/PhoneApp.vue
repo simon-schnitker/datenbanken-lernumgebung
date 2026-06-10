@@ -252,7 +252,7 @@ const formatDate = (dateStr) => {
 
           <!-- Bottom Navigation Bar -->
           <div
-            class="h-16 border-t border-slate-100 bg-white flex justify-around items-center shrink-0 px-4 pb-2"
+            class="h-16 border-t border-slate-200 bg-white flex justify-around items-center shrink-0 px-4 pb-2"
           >
             <!-- Feed Tab -->
             <button

@@ -229,7 +229,7 @@ const formatDate = (dateStr) => {
         <div
           v-for="post in posts"
           :key="post.id"
-          class="flex gap-3.5 p-3 bg-white rounded-2xl border border-slate-200 transition-all duration-300 cursor-pointer min-w-0 w-full"
+          class="flex gap-3.5 p-4 bg-white rounded-2xl border border-slate-200 transition-all duration-300 cursor-pointer min-w-0 w-full"
         >
           <!-- Erste Initiale vom Namen im Kreis -->
           <div
@@ -246,7 +246,7 @@ const formatDate = (dateStr) => {
             <div class="flex justify-between items-baseline gap-2">
               <span
                 @click.stop="openUserProfile(post.nutzer?.id || post.nutzer_id)"
-                class="font-bold text-slate-800 text-sm truncate hover:underline cursor-pointer"
+                class="font-bold text-slate-950 text-sm truncate hover:underline cursor-pointer"
               >
                 {{ post.nutzer?.name || 'Unbekannt' }}
               </span>
@@ -256,7 +256,7 @@ const formatDate = (dateStr) => {
             </div>
 
             <!-- Beitrags-Text -->
-            <p class="text-xs text-slate-600 mt-2.5 break-words break-all whitespace-pre-wrap">
+            <p class="text-xs text-slate-800 mt-1 wrap-break-word whitespace-pre-wrap">
               {{ post.inhalt }}
             </p>
 

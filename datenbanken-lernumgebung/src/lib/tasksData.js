@@ -24,7 +24,7 @@ export const getTaskPackages = () => [
       title: 'Unsere erste Abfrage',
       intro:
         'Willkommen hinter den Kulissen der Social Media-App! Hier erfährst du, wie soziale Netzwerke ihre Daten im Hintergrund speichern. Die geschieht mit einer sogenannten <b>Datenbank</b>. Datenbanken speichern Profile, Beiträge, Likes, usw. in <b>Tabellen</b>. Unten links siehst du das <b>Datenmodell</b> unserer Datenbank. Du kannst es mit der Maus interaktiv bewegen sowie zoomen.\n\nWir werden in den kommenden Aufgaben gemeinsam die Sprache <b>SQL</b> lernen, mit der wir Abfragen schreiben können, um Daten aus unserer Datenbank gezielt abzurufen.\n\nSieh dir zu Beginn einmal die Tabelle <b>Nutzer</b> an. Sie enthält alle Nutzerdaten und besitzt die Spalten <b>id</b>, <b>name</b>, <b>passwort</b>, <b>registriert_am</b> und <b>bio</b>.',
-      taskDescription: 'Zeige alle Daten der Tabelle <b>Nutzer</b> an.',
+      taskDescription: 'Rufe alle Daten der Tabelle <b>Nutzer</b> ab.',
       steps: [
         new Step({
           title: 'SELECT',
@@ -46,14 +46,14 @@ export const getTaskPackages = () => [
       solutionSql: 'SELECT * FROM Nutzer;',
       isDone: false,
       selfExplanationPrompt:
-        'Warum benötigen wir für jede Datenbankabfrage immer einen SELECT- und einen FROM-Block?',
+        'Warum benötigen wir für jede Datenbankabfrage immer einen <b>SELECT-</b> und einen <b>FROM-Block</b>?',
       useBlock: [BlockType.SELECT, BlockType.FROM],
     }),
     new Task({
       level: 2,
       title: 'Bestimmte Spalten anzeigen',
       intro:
-        'Super, du hast deine erste SQL-Abfrage gemeistert!\nIn der Praxis möchten wir jedoch oft nicht alle Spalten einer Tabelle laden, sondern nur ganz Bestimmte. Wir haben dir bereits einen SELECT- und einen FROM-Block auf der Arbeitsfläche platziert.',
+        'Super, du hast deine erste SQL-Abfrage gemeistert!\nIn der Praxis möchten wir jedoch oft nicht alle Spalten einer Tabelle abrufen, sondern nur ganz Bestimmte. Wir haben dir bereits einen SELECT- und einen FROM-Block auf der Arbeitsfläche platziert.',
       taskDescription:
         'Passe den <b>SELECT-Block</b> so an, dass nur die Spalten <b>id</b>, <b>name</b> und <b>bio</b> aus der Tabelle <b>Nutzer</b> abgerufen werden.',
       steps: [],
@@ -104,19 +104,19 @@ export const getTaskPackages = () => [
       initialBlocks: [],
       solutionSql: "SELECT * FROM Nutzer WHERE Nutzer.name = 'Felix';",
       isDone: false,
-      selfExplanationPrompt: 'Was hat der WHERE-Block bewirkt?',
+      selfExplanationPrompt: 'Was hat der <b>WHERE-Block</b> bewirkt?',
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.WHERE],
     }),
     new Task({
       level: 2,
-      title: 'Heutige Beiträge',
+      title: 'Vergangene Beiträge',
       intro:
         'Wir wechseln nun einmal zur Tabelle <b>Beiträge</b> und möchten dort ein paar Einträge abrufen. Der SELECT-Block ist bereits für dich platziert.',
       taskDescription:
-        'Füge einen <b>FROM-Block</b> hinzu und wähle die Tabelle <b>Beiträge</b> aus.\nErgänze einen <b>WHERE-Block</b>, um die Beiträge abzurufen, die am <b>10.06.2026</b> erstellt wurden.',
+        'Füge einen <b>FROM-Block</b> hinzu und wähle die Tabelle <b>Beiträge</b> aus.\nErgänze einen <b>WHERE-Block</b>, um die Beiträge abzurufen, die am <b>30.05.2026 oder früher</b> erstellt wurden.\n\n<b>Tipp:</b> Verwende den Operator <b><=</b> (kleiner oder gleich).',
       steps: [],
       initialBlocks: [createSelectAllBlock()],
-      solutionSql: "SELECT * FROM Beiträge WHERE erstellt_am = '2026-06-10';",
+      solutionSql: "SELECT * FROM Beiträge WHERE erstellt_am <= '2026-05-30';",
       isDone: false,
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.WHERE],
     }),
@@ -124,12 +124,12 @@ export const getTaskPackages = () => [
       level: 3,
       title: 'Neu registrierte Nutzer',
       intro:
-        'Jetzt bist du wieder alleine dran! Finde heraus, wer sich seit dem 01.06.2026 einen Account erstellt hat.',
+        'Jetzt bist du wieder alleine dran! Finde heraus, wer sich seit dem 10.06.2026 einen Account erstellt hat.',
       taskDescription:
-        'Zeige die Spalten <b>name</b> und <b>registriert_am</b> aus der Tabelle <b>Nutzer</b> an.\nFiltere die Daten so, dass nur Nutzer angezeigt werden, die sich am <b>01.06.2026 oder später</b> registriert haben.',
+        'Zeige die Spalten <b>name</b> und <b>registriert_am</b> aus der Tabelle <b>Nutzer</b> an.\nFiltere die Daten so, dass nur Nutzer angezeigt werden, die sich am <b>10.06.2026 oder später</b> registriert haben.',
       steps: [],
       initialBlocks: [],
-      solutionSql: "SELECT name, registriert_am FROM Nutzer WHERE registriert_am >= '2026-06-01';",
+      solutionSql: "SELECT name, registriert_am FROM Nutzer WHERE registriert_am >= '2026-06-10';",
       isDone: false,
       useBlock: [],
     }),
@@ -142,7 +142,7 @@ export const getTaskPackages = () => [
       intro:
         'In diesem Aufgabenpaket lernen wir zwei neue Befehle in SQL kennen.\nMit <b>ORDER BY</b> können wir unsere Ergebnisse sortieren (aufsteigend mit <b>ASC</b>, absteigend mit <b>DESC</b>).\nMit <b>LIMIT</b> können wir die Ergebnismenge auf eine feste Anzahl von Zeilen begrenzen.',
       taskDescription:
-        'Zeige alle Nutzer an, sortiert nach ihrem Namen in aufsteigender Reihenfolge (<b>ASC</b>).\nBeschränke das Ergebnis auf die ersten <b>20</b> Einträge.',
+        'Zeige alle Nutzer an, sortiert nach ihrem Namen in aufsteigender Reihenfolge (<b>ASC</b>).\nBeschränke das Ergebnis auf die ersten <b>20</b> Zeilen.',
       steps: [
         new Step({
           title: 'Basis-Abfrage',
@@ -168,7 +168,7 @@ export const getTaskPackages = () => [
       initialBlocks: [],
       solutionSql: 'SELECT * FROM Nutzer ORDER BY name ASC LIMIT 20;',
       isDone: false,
-      selfExplanationPrompt: 'Was ist der Unterschied zwischen ASC und DESC beim ORDER BY?',
+      selfExplanationPrompt: 'Was ist der Unterschied zwischen <b>ASC</b> und <b>DESC</b> beim ORDER BY?',
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.ORDER_BY, BlockType.LIMIT],
     }),
     new Task({
@@ -190,7 +190,7 @@ export const getTaskPackages = () => [
       intro:
         'Du bist wieder alleine dran! Finde heraus, welche 3 Kommentare als neueste verfasst wurden.',
       taskDescription:
-        'Schreibe eine Abfrage, welche die <b>3</b> Kommentare abruft, die zuletzt geschrieben wurden. Zeige nur die Spalten <b>inhalt</b> und <b>erstellt_am</b> an.',
+        'Schreibe eine Abfrage, welche die <b>3 Kommentare</b> abruft, die zuletzt geschrieben wurden. Zeige nur die Spalten <b>inhalt</b> und <b>erstellt_am</b> an.',
       steps: [],
       initialBlocks: [],
       solutionSql: 'SELECT inhalt, erstellt_am FROM Kommentare ORDER BY erstellt_am DESC LIMIT 3;',
@@ -233,7 +233,7 @@ export const getTaskPackages = () => [
       ],
       isDone: false,
       selfExplanationPrompt:
-        'Was ist der Unterschied zwischen einem Primärschlüssel und einem Fremdschlüssel?',
+        'Was ist der Unterschied zwischen einem <b>Primärschlüssel</b> und einem <b>Fremdschlüssel</b>?',
       useBlock: [BlockType.SELECT, BlockType.FROM, BlockType.JOIN],
     }),
     new Task({
@@ -256,14 +256,14 @@ export const getTaskPackages = () => [
       level: 3,
       title: 'Inhalte filtern',
       intro:
-        'In dieser finalen Aufgabe kombinierst du alles, was du heute gelernt hast.\nEin Nutzer namens Felix verhält sich auf unserer Plattform merkwürdig. Du sollst nun alle seine Beiträge genauer unter die Lupe zu nehmen.',
+        'In dieser finalen Aufgabe kombinierst du alles, was du heute gelernt hast.\nEin Nutzer namens <b>Levi</b> sorgt auf unserer Plattform für viel Diskussionsstoff zum Thema Schule. Du sollst nun seine <b>Beiträge</b> genauer unter die Lupe zu nehmen.',
       taskDescription:
-        'Erstelle eine Übersicht, welche die Spalten <b>Namen</b>, <b>Inhalt</b> und <b>Erstellungsdatum</b> abruft. Du musst dazu die Tabellen <b>Beiträge</b> und <b>Nutzer</b> miteinander verbinden.\nFiltere anschließend die Daten so, dass nur die Beiträge des Nutzers mit dem Namen <b>Felix</b> angezeigt werden. Sortiere die Ergebnisse <b>absteigend</b> nach dem Erstellungsdatum.',
+        'Erstelle eine Übersicht, welche die Spalten <b>Name</b>, <b>Inhalt</b> und <b>Erstellungsdatum</b> abruft. Du musst dazu die Tabellen <b>Beiträge</b> und <b>Nutzer</b> miteinander verbinden.\nFiltere anschließend die Daten so, dass nur die Beiträge von <b>Levi</b> angezeigt werden. Sortiere die Ergebnisse <b>absteigend</b> nach dem Erstellungsdatum.',
       steps: [],
       initialBlocks: [],
       solutionSql: [
-        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Felix' ORDER BY Beiträge.erstellt_am DESC;",
-        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Nutzer JOIN Beiträge ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Felix' ORDER BY Beiträge.erstellt_am DESC;",
+        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Beiträge JOIN Nutzer ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Levi' ORDER BY Beiträge.erstellt_am DESC;",
+        "SELECT Nutzer.name, Beiträge.inhalt, Beiträge.erstellt_am FROM Nutzer JOIN Beiträge ON Beiträge.nutzer_id = Nutzer.id WHERE Nutzer.name = 'Levi' ORDER BY Beiträge.erstellt_am DESC;",
       ],
       isDone: false,
       useBlock: [],

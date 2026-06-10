@@ -568,11 +568,20 @@ const handleSelectionChange = (element, newSelection) => {
   element.selectedColumns = newSelection
 }
 
+const calendarValueCache = new Map()
 const getCalendarValue = (val) => {
+  const key = val || today(getLocalTimeZone()).toString()
+  if (calendarValueCache.has(key)) {
+    return calendarValueCache.get(key)
+  }
   try {
-    return parseDate(val)
+    const parsed = parseDate(key)
+    calendarValueCache.set(key, parsed)
+    return parsed
   } catch {
-    return today(getLocalTimeZone())
+    const fallback = today(getLocalTimeZone())
+    calendarValueCache.set(key, fallback)
+    return fallback
   }
 }
 
