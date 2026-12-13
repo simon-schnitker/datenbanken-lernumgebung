@@ -5,7 +5,7 @@ Dies ist eine interaktive Lernumgebung zum Üben von SQL-Abfragen auf einem sozi
 ## Live-Version
 
 Die Lernumgebung kann direkt über folgenden Link aufgerufen werden:
-https://simonschnitker.github.io/DatenbankenLernumgebung/
+https://simon-schnitker.github.io/datenbanken-lernumgebung/ 
 
 **Hinweis:** Die Live-Version ist nur zur Demonstration gedacht, da dort gemeinsame bzw. öffentliche Daten **aller** Nutzenden enthalten sind.
 
