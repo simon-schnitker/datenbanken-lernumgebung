@@ -15,14 +15,11 @@ import { DatabaseSearch } from 'lucide-vue-next'
         <header class="card p-4 mb-2 flex justify-between items-center shrink-0">
           <div class="flex items-center gap-4">
             <DatabaseSearch class="w-8 h-8 text-indigo-600" />
-            <div>
-              <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
-              <p class="text-sm text-slate-400 font-medium">© 2026 Simon Schnitker</p>
-            </div>
+            <h1 class="font-bold text-xl text-slate-800">Lernumgebung für Datenbanken</h1>
           </div>
           <TabsList class="shrink-0">
-            <TabsTrigger value="phone"> Social Media-App </TabsTrigger>
-            <TabsTrigger value="dashboard"> Blick hinter die Kulissen </TabsTrigger>
+            <TabsTrigger value="phone">Soziales Netzwerk</TabsTrigger>
+            <TabsTrigger value="dashboard">Lernbereich</TabsTrigger>
           </TabsList>
         </header>
 

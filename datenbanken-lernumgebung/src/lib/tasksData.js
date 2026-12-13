@@ -17,6 +17,7 @@ const createSelectAllBlock = () => {
   return block
 }
 
+// Hier werden die Aufgabenpakete und deren Aufgaben definiert. Jede Aufgabe enthält Informationen wie Titel, Beschreibung, Schritte, initiale Blöcke, Lösung und weitere Metadaten.
 export const getTaskPackages = () => [
   new TaskPackage('SELECT und FROM', [
     new Task({
